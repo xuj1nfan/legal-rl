@@ -1,0 +1,50 @@
+"""Prepare seed diagnostics for training; counterfactuals are never seed text."""
+import argparse
+from collections import defaultdict
+from .common import read_jsonl, write_jsonl
+from .mechanism import quadrant, branch_prefix
+
+
+def rates(path):
+    groups = defaultdict(list)
+    for row in read_jsonl(path): groups[row['id']].append(float(row['correct']))
+    return {k: sum(v)/len(v) for k, v in groups.items()}
+
+
+def prepare_rows(rows, before=None, after=None, eci_threshold=.8, ccr_threshold=.01):
+    before, after = before or {}, after or {}
+    out = []
+    for row in rows:
+        r = dict(row)
+        r['group'] = quadrant(r.get('ECI'), r.get('CCR'), eci_threshold, ccr_threshold) if r.get('diagnostic_status') == 'ok' else None
+        r.pop('branch_prefix', None)
+        if r['id'] in before:
+            r['U'] = 4*before[r['id']]*(1-before[r['id']])
+            if r['id'] in after: r['gain'] = after[r['id']]-before[r['id']]
+        if r.get('diagnostic_status') == 'ok' and r.get('bottleneck'):
+            # Seed correctness is not a condition: jumps locate wrong decisions too.
+            r['branch_prefix'] = branch_prefix(r['completion'], r['bottleneck'])
+        out.append(r)
+    return out
+
+
+def main():
+    p = argparse.ArgumentParser(); p.add_argument('--data', required=True); p.add_argument('--output', required=True)
+    p.add_argument('--before'); p.add_argument('--after')
+    p.add_argument('--eci-threshold', type=float, default=.8); p.add_argument('--ccr-threshold', type=float, default=.01)
+    a = p.parse_args()
+    out = prepare_rows(read_jsonl(a.data), rates(a.before) if a.before else None,
+                       rates(a.after) if a.after else None, a.eci_threshold, a.ccr_threshold)
+    def losses(path):
+        values = defaultdict(list)
+        for row in read_jsonl(path):
+            if row.get('gold_nll') is not None: values[row['id']].append(row['gold_nll'])
+        return {k: sum(v)/len(v) for k, v in values.items()}
+    if a.before and a.after:
+        before, after = losses(a.before), losses(a.after)
+        for row in out:
+            if row['id'] in before and row['id'] in after: row['loss_gain'] = before[row['id']]-after[row['id']]
+    write_jsonl(a.output, out)
+
+
+if __name__ == '__main__': main()
