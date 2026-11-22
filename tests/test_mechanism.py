@@ -53,4 +53,18 @@ class MechanismTests(unittest.TestCase):
         with self.assertRaises(ValueError): sampling_weight({}, 'learnalign')
 
 
+class SelectionEdgeTests(unittest.TestCase):
+    def test_learnalign_null_is_zero_but_missing_fields_fail(self):
+        self.assertEqual(sampling_weight(dict(U=.5, alignment=None, correct=False), 'learnalign'), 0.)
+        self.assertAlmostEqual(sampling_weight(dict(U=.5, alignment=.2), 'learnalign'), .7)
+        self.assertEqual(sampling_weight(dict(U=.1, alignment=-.8), 'learnalign'), 0.)
+        for row in ({'U': .5}, {'alignment': None}, {'U': None, 'alignment': None}):
+            with self.assertRaises(ValueError): sampling_weight(row, 'learnalign')
+
+    def test_branch_filters_invalid_without_changing_other_groups(self):
+        self.assertEqual(sampling_weight({'diagnostic_status': 'invalid'}, 'branch'), 0.)
+        self.assertEqual(sampling_weight({'diagnostic_status': 'ok'}, 'branch'), 1.)
+        self.assertEqual(sampling_weight({'diagnostic_status': 'invalid'}, 'standard'), 1.)
+
+
 if __name__ == '__main__': unittest.main()

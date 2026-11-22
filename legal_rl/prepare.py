@@ -1,6 +1,7 @@
 """Prepare seed diagnostics for training; counterfactuals are never seed text."""
 import argparse
-from collections import defaultdict
+from collections import defaultdict, Counter
+import json
 from .common import read_jsonl, write_jsonl
 from .mechanism import quadrant, branch_prefix
 
@@ -11,10 +12,11 @@ def rates(path):
     return {k: sum(v)/len(v) for k, v in groups.items()}
 
 
-def prepare_rows(rows, before=None, after=None, eci_threshold=.8, ccr_threshold=.01):
+def prepare_rows(rows, before=None, after=None, eci_threshold=.8, ccr_threshold=.01, drop_invalid=False):
     before, after = before or {}, after or {}
     out = []
     for row in rows:
+        if drop_invalid and row.get('diagnostic_status') != 'ok': continue
         r = dict(row)
         r['group'] = quadrant(r.get('ECI'), r.get('CCR'), eci_threshold, ccr_threshold) if r.get('diagnostic_status') == 'ok' else None
         r.pop('branch_prefix', None)
@@ -30,11 +32,13 @@ def prepare_rows(rows, before=None, after=None, eci_threshold=.8, ccr_threshold=
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--data', required=True); p.add_argument('--output', required=True)
+    p.add_argument('--drop-invalid', action='store_true', help='Use the same valid diagnostic pool across all five groups')
     p.add_argument('--before'); p.add_argument('--after')
     p.add_argument('--eci-threshold', type=float, default=.8); p.add_argument('--ccr-threshold', type=float, default=.01)
     a = p.parse_args()
-    out = prepare_rows(read_jsonl(a.data), rates(a.before) if a.before else None,
-                       rates(a.after) if a.after else None, a.eci_threshold, a.ccr_threshold)
+    rows = read_jsonl(a.data)
+    out = prepare_rows(rows, rates(a.before) if a.before else None,
+                       rates(a.after) if a.after else None, a.eci_threshold, a.ccr_threshold, a.drop_invalid)
     def losses(path):
         values = defaultdict(list)
         for row in read_jsonl(path):
@@ -45,6 +49,10 @@ def main():
         for row in out:
             if row['id'] in before and row['id'] in after: row['loss_gain'] = before[row['id']]-after[row['id']]
     write_jsonl(a.output, out)
+    unique = {r['id']: r for r in rows}
+    valid = [r for r in unique.values() if r.get('diagnostic_status') == 'ok']
+    print(json.dumps(dict(total_questions=len(unique), valid_diagnostics=len(valid),
+                          output_rows=len(out), quadrants=dict(Counter(quadrant(r.get('ECI'), r.get('CCR'), a.eci_threshold, a.ccr_threshold) or 'unknown' for r in valid))), ensure_ascii=False))
 
 
 if __name__ == '__main__': main()

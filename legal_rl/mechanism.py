@@ -62,9 +62,11 @@ def sampling_weight(row, method, weights=None):
     if method in ('gating', 'map'):
         return (weights or DEFAULT_WEIGHTS).get(row.get('group'), 0.0)
     if method == 'learnalign':
-        if row.get('U') is None or row.get('alignment') is None:
-            raise ValueError('LearnAlign requires measured U and alignment on every question')
+        if 'U' not in row or 'alignment' not in row or row['U'] is None:
+            raise ValueError('LearnAlign requires U and alignment fields, with non-null U')
+        if row['alignment'] is None: return 0.0
         return max(0.0, row['U'] + row['alignment'])
+    if method == 'branch' and row.get('diagnostic_status') != 'ok': return 0.0
     return 1.0
 
 
