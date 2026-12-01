@@ -5,6 +5,7 @@ from peft import LoraConfig, get_peft_model
 from tqdm import tqdm
 from .common import *
 from .train import sequence_logprob
+from .splits import question_id, validate_disjoint
 
 
 def gradient(model, tok, row, params):
@@ -20,7 +21,7 @@ def question_groups(rows):
     for row in rows:
         if row.get('offline_intervention') or 'flipped_completion' in row:
             raise ValueError('Offline intervention artifacts cannot be used for alignment preparation')
-        groups[row['id']].append(row)
+        groups[question_id(row)].append(row)
     for question, samples in groups.items():
         for field in ('task', 'text', 'labels', 'answer'):
             if any(r.get(field) != samples[0].get(field) for r in samples):
@@ -67,11 +68,14 @@ def main():
     p = argparse.ArgumentParser(); p.add_argument('--model', required=True); p.add_argument('--adapter')
     p.add_argument('--data', required=True); p.add_argument('--validation', required=True); p.add_argument('--output', required=True)
     p.add_argument('--device', default='cpu')
-    a = p.parse_args(); model, tok = load_model(a.model, a.adapter, train=True, device=a.device)
+    a = p.parse_args()
+    train, dev = read_jsonl(a.data), read_jsonl(a.validation)
+    validate_disjoint({'train': train, 'dev': dev})
+    model, tok = load_model(a.model, a.adapter, train=True, device=a.device)
     if not a.adapter:
         model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.0, target_modules='all-linear', task_type='CAUSAL_LM'))
     model.eval()
-    write_jsonl(a.output, align_questions(model, tok, read_jsonl(a.data), read_jsonl(a.validation)))
+    write_jsonl(a.output, align_questions(model, tok, train, dev))
 
 
 if __name__ == '__main__': main()

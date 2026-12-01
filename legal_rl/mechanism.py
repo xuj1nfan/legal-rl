@@ -2,24 +2,20 @@
 import math
 import re
 
-SLOTS = ('facts', 'rule', 'exception')
+from .structure import SLOTS, slot_pattern
 GROUPS = ('discovery', 'formal_justification', 'justification', 'bypass')
 METHODS = ('standard', 'learnalign', 'gating', 'branch', 'map')
 DEFAULT_WEIGHTS = dict(zip(GROUPS, (1.0, 0.7, 0.1, 0.0)))
 
 
-def early_commitment(p0, pt, baseline, epsilon=0.1):
-    if epsilon <= 0 or not all(0 <= p <= 1 for p in (p0, pt, baseline)):
-        raise ValueError('Invalid ECI probabilities or epsilon')
-    return min(1.0, max(0.0, (p0-baseline)) / max(pt-baseline, epsilon))
-
-
-def quadrant(eci, ccr, eci_threshold=0.8, ccr_threshold=0.01):
-    if eci is None or ccr is None or not math.isfinite(eci) or not math.isfinite(ccr):
+def quadrant(eci, ccr, ccr_threshold):
+    if eci not in (0, 1) or ccr is None or not math.isfinite(ccr):
         return None
-    if eci < eci_threshold:
-        return 'discovery' if ccr >= ccr_threshold else 'bypass'
-    return 'formal_justification' if ccr >= ccr_threshold else 'justification'
+    if not math.isfinite(ccr_threshold) or ccr_threshold < 0:
+        raise ValueError('CCR-AUC threshold must be finite and nonnegative')
+    if eci == 0:
+        return 'discovery' if ccr > ccr_threshold else 'bypass'
+    return 'formal_justification' if ccr > ccr_threshold else 'justification'
 
 
 def pivotal_slot(gold_confidence, target='exception', threshold=0.05):
@@ -36,16 +32,16 @@ def branch_prefix(completion, slot):
     """Keep only completed seed slots; regenerate the entire pivotal slot."""
     if slot not in SLOTS:
         raise ValueError('Invalid pivotal slot')
-    match = re.search(rf'\[{slot}\]', completion, re.I)
+    match = re.search(slot_pattern(slot), completion, re.I)
     if match is None:
         raise ValueError(f'Missing slot {slot}')
     prefix = completion[:match.start()]
-    if re.search(r'\[final\]', prefix, re.I):
+    if re.search(slot_pattern('final'), prefix, re.I):
         raise ValueError('Answer leakage in prefix')
     for previous in SLOTS[:SLOTS.index(slot)]:
-        if not re.search(rf'\[{previous}\]\s*(yes|no|unknown)\s*[:：]', prefix, re.I):
+        if not re.search(rf'{slot_pattern(previous)}\s*(yes|no|unknown)\s*[:：]', prefix, re.I):
             raise ValueError('Incomplete seed prefix')
-    return prefix + f'[{slot}]'
+    return prefix + match.group()
 
 
 def flip_response(score_before, score_after, prediction, flipped_prediction, answer, tau=1.0):

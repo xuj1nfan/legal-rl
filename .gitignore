@@ -3,3 +3,10 @@ __pycache__/
 .venv/
 .github_known_hosts
 runs/
+
+# Local research data and historical run artifacts
+/archive/legacy/MD/
+/archive/legacy/graphs/
+/archive/legacy/legal_reasoning_100/
+/archive/legacy/baseline/*.log
+/archive/legacy/baseline/data/*.jsonl

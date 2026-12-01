@@ -1,4 +1,4 @@
-"""Disjoint per-task/node probes, layer selection, ECI and causal attention ablation."""
+"""Question-disjoint per-task probes and bottleneck selection."""
 import argparse
 import pickle
 import re
@@ -9,10 +9,16 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GroupShuffleSplit, GroupKFold
 from tqdm import tqdm
 from .common import *
-from .mechanism import early_commitment, pivotal_slot
+from .mechanism import pivotal_slot
+from .models.config import checkpoint_source
+from .splits import question_id, question_keys, validate_disjoint, with_case_ids
 
 NODES = ('start',) + SLOTS
-PROBE_VERSION = 2
+PROBE_VERSION = 3
+
+
+class EndpointBoundaryError(ValueError):
+    """The historical endpoint's character boundaries cannot be scored."""
 
 
 def node_prefixes(p, completion):
@@ -34,9 +40,16 @@ def reasoning_mask(length, prompt_length, reasoning_end, dtype, device):
     return mask[None, None]
 
 
+def ccr_endpoint_legacy(model, tok, p, completion):
+    """Historical endpoint-only full-vocabulary KL, averaged over answer tokens."""
+    full, blocked = endpoint_logits(model, tok, p, completion)
+    log_p, log_q = full.log_softmax(-1), blocked.log_softmax(-1)
+    return max(0.0, float((log_p.exp() * (log_p - log_q)).sum(-1).mean().cpu()))
+
+
 @torch.no_grad()
-def ccr(model, tok, p, completion, labels=None):
-    # Compare full vocabulary distributions at teacher-forced conclusion positions.
+def endpoint_logits(model, tok, p, completion):
+    # Compare distributions at teacher-forced conclusion positions.
     before, marker_and_sep, answer = final_parts(completion)
     answer_char = len(p) + len(before) + len(marker_and_sep)
     full_text = p + before + marker_and_sep + answer
@@ -48,23 +61,24 @@ def ccr(model, tok, p, completion, labels=None):
     # Any token straddling prompt/reasoning or reasoning/marker is conservatively
     # counted as reasoning. Refuse ambiguous cases with no marker query left.
     if not 0 <= prompt_end <= reasoning_end <= answer_start-1 < len(tokens)-1:
-        raise ValueError('Cannot isolate prompt, reasoning, marker and answer token boundaries')
+        raise EndpointBoundaryError('Cannot isolate prompt, reasoning, marker and answer token boundaries')
     ids = torch.tensor([tokens], device=model.device)
-    full = model(ids, use_cache=False).logits[0, answer_start-1:-1].float().log_softmax(-1)
+    full = model(ids, use_cache=False).logits[0, answer_start-1:-1].float()
     mask = reasoning_mask(len(tokens), prompt_end, reasoning_end, model.dtype, model.device)
-    blocked = model(ids, attention_mask=mask, use_cache=False).logits[0, answer_start-1:-1].float().log_softmax(-1)
-    return max(0.0, float((full.exp() * (full-blocked)).sum(-1).mean().cpu()))
+    blocked = model(ids, attention_mask=mask, use_cache=False).logits[0, answer_start-1:-1].float()
+    return full, blocked
 
 
 def fit_probes(rows, vectors, seed=42, validation_fraction=0.25, prior_rows=None):
     if not rows: raise ValueError('No valid probe trajectories')
-    bundle = dict(version=PROBE_VERSION, fit_ids=sorted({r['id'] for r in rows}), tasks={})
+    rows = with_case_ids(rows)
+    bundle = dict(version=PROBE_VERSION, fit_ids=sorted({key for r in rows for key in question_keys(r)}), tasks={})
     for task in sorted({r['task'] for r in rows}):
         indices = [i for i, r in enumerate(rows) if r['task'] == task]
         labels = rows[indices[0]]['labels']
         if any(rows[i]['labels'] != labels for i in indices): raise ValueError(f'{task}: inconsistent label schema')
         y = np.array([rows[i]['prediction'] for i in indices])
-        groups = [rows[i]['id'] for i in indices]
+        groups = [question_id(rows[i]) for i in indices]
         # Select a deterministic group-disjoint split maximizing class coverage;
         # only outer-training rows enter this search or layer selection.
         split = GroupShuffleSplit(n_splits=128, test_size=validation_fraction, random_state=seed)
@@ -101,7 +115,7 @@ def fit_probes(rows, vectors, seed=42, validation_fraction=0.25, prior_rows=None
     return bundle
 
 
-def diagnose_row(row, vec, task, ccr_value, target='exception', epsilon=0.1):
+def diagnose_row(row, vec, task, target='exception'):
     predicted, gold = row['prediction'], row['answer']
     confidence, gold_confidence = {}, {}
     for node in NODES:
@@ -112,30 +126,31 @@ def diagnose_row(row, vec, task, ccr_value, target='exception', epsilon=0.1):
         gold_confidence[node] = float(probabilities[classes.index(gold)]) if gold in classes else 0.0
     slot, jumps, fallback = pivotal_slot(gold_confidence, target)
     baseline = task['priors'][predicted]
-    return {**row, 'diagnostic_status': 'ok', 'probe_layer': task['layer']+1,
+    return {**{k: v for k, v in row.items() if k not in ('ECI_old', 'CCR')}, 'diagnostic_status': 'ok', 'probe_layer': task['layer']+1,
             'probe_confidence': confidence, 'gold_confidence': gold_confidence,
             'probe_unseen_predicted': predicted not in task['probes'][NODES[0]].classes_,
             'probe_unseen_gold': gold not in task['probes'][NODES[0]].classes_,
             'observed_labels': task.get('observed_labels', list(task['probes'][NODES[0]].classes_)),
             'missing_labels': task.get('missing_labels', []),
-            'baseline_probability': baseline, 'ECI': early_commitment(confidence['start'], confidence[NODES[-1]], baseline, epsilon),
-            'CCR': ccr_value, 'bottleneck': slot, 'slot_jumps': jumps, 'bottleneck_fallback': fallback}
+            'baseline_probability': baseline, 'bottleneck': slot, 'slot_jumps': jumps,
+            'bottleneck_fallback': fallback}
 
 
-def oof_diagnose(rows, vectors, model, tok, folds, seed=42, validation_fraction=.25,
-                 prior_rows=None, target='exception', epsilon=.1):
+def oof_diagnose(rows, vectors, folds, seed=42, validation_fraction=.25,
+                 prior_rows=None, target='exception'):
     """Outer GroupKFold; every layer selection and fit stays inside its train fold."""
     if folds < 2: raise ValueError('oof-folds must be at least 2')
+    rows = with_case_ids(rows)
     out = [None] * len(rows)
     for task in sorted({r['task'] for r in rows}):
         indices = np.array([i for i, r in enumerate(rows) if r['task'] == task])
-        groups = [rows[i]['id'] for i in indices]
+        groups = [question_id(rows[i]) for i in indices]
         if len(set(groups)) < folds:
             raise ValueError(f'{task}: oof-folds={folds} exceeds {len(set(groups))} question groups')
         for fold, (train, valid) in enumerate(GroupKFold(n_splits=folds).split(indices, groups=groups)):
             training = [rows[i] for i in indices[train]]
-            validation_ids = {rows[i]['id'] for i in indices[valid]}
-            assert not validation_ids & {r['id'] for r in training}
+            validation_ids = {question_id(rows[i]) for i in indices[valid]}
+            assert not validation_ids & {question_id(r) for r in training}
             try:
                 bundle = fit_probes(training, [vectors[i] for i in indices[train]], seed,
                                     validation_fraction, prior_rows)
@@ -144,36 +159,54 @@ def oof_diagnose(rows, vectors, model, tok, folds, seed=42, validation_fraction=
             probe = bundle['tasks'][task]
             for i in indices[valid]:
                 row = rows[i]
-                out[i] = {**diagnose_row(row, vectors[i], probe,
-                           ccr(model, tok, prompt(row, tok), row['completion']), target, epsilon),
+                out[i] = {**diagnose_row(row, vectors[i], probe, target),
                           'oof_fold': fold}
     return out
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--model', required=True); p.add_argument('--adapter'); p.add_argument('--device', default='cpu')
+    p.add_argument('--model'); p.add_argument('--adapter'); p.add_argument('--device', default='cpu')
+    p.add_argument('--checkpoint')
     p.add_argument('--rollouts', required=True); p.add_argument('--output', required=True)
     p.add_argument('--fit-probe'); p.add_argument('--probe'); p.add_argument('--oof-folds', type=int)
     p.add_argument('--prior-data', help='Training questions for long-tail class priors; otherwise uniform')
     p.add_argument('--seed', type=int, default=42); p.add_argument('--validation-fraction', type=float, default=.25)
-    p.add_argument('--target-slot', choices=SLOTS, default='exception'); p.add_argument('--epsilon', type=float, default=.1)
+    p.add_argument('--target-slot', choices=SLOTS, default='exception')
+    p.add_argument('--ccr-endpoint-legacy', action='store_true', help='Optional historical full-vocabulary endpoint contrast')
     a = p.parse_args()
     if a.oof_folds is not None:
         if a.oof_folds < 2 or a.probe: p.error('OOF requires K >= 2 and cannot use --probe')
     elif bool(a.fit_probe) == bool(a.probe):
         p.error('Specify exactly one of --fit-probe or --probe, or use --oof-folds')
-    rows = read_jsonl(a.rollouts)
+    model_path, adapter_path, _, _, _ = checkpoint_source(a.checkpoint, a.model, a.adapter)
+    if model_path is None:
+        p.error('Specify --model or --checkpoint')
+    rows = with_case_ids(read_jsonl(a.rollouts))
+    if not rows:
+        p.error('Probe data is empty')
     bundle = None
     if a.probe:
         with open(a.probe, 'rb') as f: bundle = pickle.load(f)
-        if bundle.get('version') != PROBE_VERSION: p.error('Legacy probes must be refitted for newplan.md')
-        if set(bundle['fit_ids']) & {r['id'] for r in rows}: p.error('Probe fitting/evaluation question IDs overlap')
-        if (bundle['model'], bundle['adapter']) != (a.model, a.adapter): p.error('Probe/model checkpoint mismatch')
-    model, tok = load_model(a.model, a.adapter, device=a.device)
+        if bundle.get('version') != PROBE_VERSION: p.error('Refit probes for the current question/case grouping protocol')
+        if set(bundle['fit_ids']) & {key for r in rows for key in question_keys(r)}: p.error('Probe fitting/evaluation question IDs overlap')
+        if (bundle['model'], bundle['adapter']) != (model_path, adapter_path): p.error('Probe/model checkpoint mismatch')
+    priors = read_jsonl(a.prior_data) if a.prior_data else None
+    if priors is not None:
+        target_split = rows[0].get('split', 'probe' if a.fit_probe or a.oof_folds else 'test')
+        validate_disjoint({'priors': [{**row, 'split': 'priors'} for row in priors], target_split: rows})
+    model, tok = load_model(model_path, adapter_path, device=a.device)
+    if a.ccr_endpoint_legacy and model.config.model_type not in ('llama', 'qwen3'):
+        p.error('The historical endpoint contrast requires eager full attention')
     vectors, valid_rows, valid_indices = [], [], []
     out = [None] * len(rows)
     for index, row in enumerate(tqdm(rows)):
+        if a.ccr_endpoint_legacy:
+            try:
+                value = ccr_endpoint_legacy(model, tok, prompt(row, tok), row['completion'])
+            except ValueError:
+                value = None
+            row = {**row, 'ccr_endpoint_legacy': value}
         try:
             nodes = node_prefixes(prompt(row, tok), row['completion'])
             if row.get('prediction') not in row['labels']: raise ValueError('Invalid prediction')
@@ -183,11 +216,9 @@ def main():
             continue
         vectors.append({n: hidden(model, tok, text) for n, text in nodes.items()})
         valid_rows.append(row); valid_indices.append(index)
-    priors = read_jsonl(a.prior_data) if a.prior_data else None
     if a.oof_folds is not None:
         try:
-            diagnosed = oof_diagnose(valid_rows, vectors, model, tok, a.oof_folds, a.seed,
-                                     a.validation_fraction, priors, a.target_slot, a.epsilon)
+            diagnosed = oof_diagnose(valid_rows, vectors, a.oof_folds, a.seed, a.validation_fraction, priors, a.target_slot)
         except ValueError as error: p.error(str(error))
         for index, row in zip(valid_indices, diagnosed): out[index] = row
     elif a.probe:
@@ -196,12 +227,12 @@ def main():
             if task is None or task['labels'] != row['labels']:
                 out[index] = {**row, 'diagnostic_status': 'missing_or_incompatible_task_probe'}
                 continue
-            out[index] = diagnose_row(row, vec, task, ccr(model, tok, prompt(row, tok), row['completion']), a.target_slot, a.epsilon)
+            out[index] = diagnose_row(row, vec, task, a.target_slot)
     if a.fit_probe:
         try:
             bundle = fit_probes(valid_rows, vectors, a.seed, a.validation_fraction, priors)
         except ValueError as error: p.error(str(error))
-        bundle['model'] = a.model; bundle['adapter'] = a.adapter
+        bundle['model'] = model_path; bundle['adapter'] = adapter_path
         Path(a.fit_probe).parent.mkdir(parents=True, exist_ok=True)
         with open(a.fit_probe, 'wb') as f: pickle.dump(bundle, f)
     write_jsonl(a.output, [r for r in out if r is not None])

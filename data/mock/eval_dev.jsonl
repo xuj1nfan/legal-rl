@@ -1,0 +1,8 @@
+{"question_id": "mock-dev-0", "task_type": "legal_mcqa", "split": "dev", "text": "合成题 dev-0 。封闭规则规定，登记人可查看记录。甲已登记。\nA. 可查看\nB. 禁止查看\nC. 自动删除\nD. 必须转交", "labels": ["A", "B", "C", "D"], "answer": "A"}
+{"question_id": "mock-dev-1", "task_type": "charge_prediction", "split": "dev", "text": "合成题 dev-1 。虚构体系规定持有印记甲归为甲类罪。单被告持有印记甲。", "labels": ["甲类罪", "乙类罪"], "answer": "甲类罪"}
+{"question_id": "mock-dev-2", "task_type": "legal_mcqa", "split": "dev", "text": "合成题 dev-2 。封闭规则规定，登记人可查看记录。甲已登记。\nA. 可查看\nB. 禁止查看\nC. 自动删除\nD. 必须转交", "labels": ["A", "B", "C", "D"], "answer": "A"}
+{"question_id": "mock-dev-3", "task_type": "charge_prediction", "split": "dev", "text": "合成题 dev-3 。虚构体系规定持有印记甲归为甲类罪。单被告持有印记甲。", "labels": ["甲类罪", "乙类罪"], "answer": "甲类罪"}
+{"question_id": "mock-dev-4", "task_type": "legal_mcqa", "split": "dev", "text": "合成题 dev-4 。封闭规则规定，登记人可查看记录。甲已登记。\nA. 可查看\nB. 禁止查看\nC. 自动删除\nD. 必须转交", "labels": ["A", "B", "C", "D"], "answer": "A"}
+{"question_id": "mock-dev-5", "task_type": "charge_prediction", "split": "dev", "text": "合成题 dev-5 。虚构体系规定持有印记甲归为甲类罪。单被告持有印记甲。", "labels": ["甲类罪", "乙类罪"], "answer": "甲类罪"}
+{"question_id": "mock-dev-6", "task_type": "legal_mcqa", "split": "dev", "text": "合成题 dev-6 。封闭规则规定，登记人可查看记录。甲已登记。\nA. 可查看\nB. 禁止查看\nC. 自动删除\nD. 必须转交", "labels": ["A", "B", "C", "D"], "answer": "A"}
+{"question_id": "mock-dev-7", "task_type": "charge_prediction", "split": "dev", "text": "合成题 dev-7 。虚构体系规定持有印记甲归为甲类罪。单被告持有印记甲。", "labels": ["甲类罪", "乙类罪"], "answer": "甲类罪"}

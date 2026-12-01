@@ -1,24 +1,19 @@
 import math
 import unittest
-from legal_rl.mechanism import (early_commitment, quadrant, pivotal_slot, branch_prefix,
+from legal_rl.mechanism import (quadrant, pivotal_slot, branch_prefix,
                                 flip_response, sampling_weight, fixed_prefix)
 
 SEED = '[facts] yes: a\n[rule] no: b\n[exception] unknown: c\n[final] B'
 
 
 class MechanismTests(unittest.TestCase):
-    def test_eci_baseline_smoothing_and_clipping(self):
-        self.assertEqual(early_commitment(.2, .2, 1/3), 0)
-        self.assertAlmostEqual(early_commitment(.4, .8, .2), 1/3)
-        self.assertAlmostEqual(early_commitment(.35, .32, .3), .5)
-        self.assertEqual(early_commitment(.9, .4, .2), 1)
-
     def test_all_four_quadrants(self):
-        self.assertEqual(quadrant(.2, .1), 'discovery')
-        self.assertEqual(quadrant(.9, .1), 'formal_justification')
-        self.assertEqual(quadrant(.9, .001), 'justification')
-        self.assertEqual(quadrant(.2, .001), 'bypass')
-        self.assertIsNone(quadrant(None, .1))
+        self.assertEqual(quadrant(0, .1, .01), 'discovery')
+        self.assertEqual(quadrant(1, .1, .01), 'formal_justification')
+        self.assertEqual(quadrant(1, .01, .01), 'justification')
+        self.assertEqual(quadrant(0, .001, .01), 'bypass')
+        self.assertIsNone(quadrant(None, .1, .01))
+        self.assertIsNone(quadrant(.2, .1, .01))
 
     def test_pivotal_gold_jump_and_fallback(self):
         slot, _, fallback = pivotal_slot(dict(start=.8, facts=.81, rule=.1, exception=.12))

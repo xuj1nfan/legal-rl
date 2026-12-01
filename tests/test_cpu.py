@@ -9,8 +9,10 @@ import torch
 from transformers import GPT2Config, GPT2LMHeadModel, LlamaConfig, LlamaForCausalLM
 from unittest.mock import patch
 import numpy as np
-from legal_rl.diagnose import node_prefixes, ccr, reasoning_mask, fit_probes, diagnose_row, NODES
+from legal_rl.diagnose import node_prefixes, ccr_endpoint_legacy, reasoning_mask, fit_probes, diagnose_row, NODES
 from legal_rl.prepare import prepare_rows
+from legal_rl.models.architectures import adapter_for
+from legal_rl.splits import split_questions, validate_disjoint
 from legal_rl.analyze import aggregate_flips, correlations
 from legal_rl.common import seed_all
 from legal_rl import train, diagnose, alignment, intervene, analyze, prepare
@@ -74,6 +76,20 @@ class Tests(unittest.TestCase):
             sampled_tokens(model, Tokenizer(), 'x', 2, 2, .8)
         self.assertEqual(seen[0].top_p, 1.0); self.assertEqual(seen[0].top_k, 0)
 
+    def test_split_keeps_questions_and_cases_together(self):
+        rows = [{'question_id': 'q1', 'case_id': 'case-q1', 'sample_id': 'q1-a'},
+                {'question_id': 'q1', 'sample_id': 'q1-b'},
+                {'question_id': 'q2', 'sample_id': 'q2-a', 'case_id': 'case-q1'},
+                *[{'question_id': f'q{i}', 'sample_id': f'q{i}-a'} for i in range(3, 17)]]
+        splits = split_questions(rows, (.4, .2, .2, .2), 42)
+        case_splits = {name for name, group in splits.items()
+                       if any(row.get('question_id') in ('q1', 'q2') for row in group)}
+        self.assertEqual(len(case_splits), 1)
+        self.assertTrue(all(row['case_id'] == 'case-q1' for row in splits[case_splits.pop()]
+                            if row['question_id'] in ('q1', 'q2')))
+        with self.assertRaisesRegex(ValueError, 'occurs in both'):
+            validate_disjoint({'train': [rows[0]], 'test': [rows[1]]})
+
     def test_no_cuda_seed_access(self):
         with patch('torch.cuda.is_available', side_effect=AssertionError('CUDA queried')):
             seed_all(1)
@@ -91,12 +107,20 @@ class Tests(unittest.TestCase):
         model = LlamaForCausalLM(LlamaConfig(vocab_size=32, hidden_size=16, intermediate_size=32,
                  num_hidden_layers=1, num_attention_heads=2, num_key_value_heads=2,
                  max_position_embeddings=128, attn_implementation='eager')).eval()
-        value = ccr(model, CharTokenizer(), 'input', '[facts] yes: x\n[final] A')
+        value = ccr_endpoint_legacy(model, CharTokenizer(), 'input', '[facts] yes: x\n[final] A')
         self.assertTrue(np.isfinite(value)); self.assertGreaterEqual(value, 0)
         mask = reasoning_mask(10, 3, 7, torch.float32, 'cpu')[0, 0]
         self.assertTrue((mask[7:, 3:7] < -1e20).all())
         self.assertTrue((mask[7:, :3] == 0).all())
         self.assertEqual(mask[8, 9], torch.finfo(torch.float32).min)
+
+    def test_historical_endpoint_uses_full_vocabulary(self):
+        full = torch.tensor([[12., 8., -10., -11., 4.], [1., 5., 4., 0., 3.]])
+        blocked = torch.tensor([[8., 12., 7., -12., 3.], [1., 4., 5., 7., 3.]])
+        lp, lq = full.log_softmax(-1), blocked.log_softmax(-1)
+        with patch.object(diagnose, 'endpoint_logits', return_value=(full, blocked)):
+            actual = ccr_endpoint_legacy(None, None, '', '')
+        self.assertAlmostEqual(actual, (lp.exp() * (lp-lq)).sum(-1).mean().item(), places=7)
 
     def test_probes_are_per_node_and_selected_layer(self):
         rows, vectors = [], []
@@ -108,15 +132,15 @@ class Tests(unittest.TestCase):
         task = bundle['tasks']['nli']
         self.assertEqual(task['layer'], 1)
         self.assertEqual(len({id(p) for p in task['probes'].values()}), len(NODES))
-        diagnosed = diagnose_row(rows[1], vectors[1], task, .1)
+        diagnosed = diagnose_row({**rows[1], 'ECI': 0, 'CCR_AUC': 0.2}, vectors[1], task)
         self.assertIn('gold_confidence', diagnosed)
         self.assertLess(diagnosed['gold_confidence']['start'], diagnosed['probe_confidence']['start'])
-        self.assertTrue(0 <= diagnosed['ECI'] <= 1)
+        self.assertEqual((diagnosed['ECI'], diagnosed['CCR_AUC']), (0, 0.2))
 
     def test_prepare_wrong_seed_and_aggregate_denominator(self):
-        seed = dict(id='x', task='nli', ECI=.2, CCR=.1, correct=False, diagnostic_status='ok',
+        seed = dict(id='x', task='nli', ECI=0, CCR_AUC=.1, correct=False, diagnostic_status='ok',
                     completion='[facts] yes: x\n[rule] no: y\n[exception] yes: z\n[final] B', bottleneck='rule')
-        prepared = prepare_rows([seed])[0]
+        prepared = prepare_rows([seed], ccr_threshold=.01)[0]
         self.assertTrue(prepared['branch_prefix'].endswith('[rule]'))
         rows = [dict(seed, intervention_status='ok', C=.6, E=0., Q=1.),
                 dict(seed, intervention_status='ok', C=0., E=.8, Q=0.),
@@ -165,7 +189,7 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)/'rows.jsonl'; probe = Path(directory)/'probe.pkl'
             path.write_text(json.dumps(dict(id='x'))+'\n')
-            with probe.open('wb') as f: pickle.dump(dict(version=2, fit_ids=['x']), f)
+            with probe.open('wb') as f: pickle.dump(dict(version=diagnose.PROBE_VERSION, fit_ids=['x']), f)
             argv = ['diagnose', '--model', 'unused', '--rollouts', str(path), '--probe', str(probe), '--output', str(path)]
             with patch.object(sys, 'argv', argv), patch.object(diagnose, 'load_model') as loader:
                 with self.assertRaises(SystemExit): diagnose.main()
@@ -179,8 +203,8 @@ class Tests(unittest.TestCase):
     def test_selection_missing_q(self):
         with tempfile.TemporaryDirectory() as d:
             source, output = Path(d)/'in', Path(d)/'out'
-            source.write_text(json.dumps({'id': 'a', 'ECI': .2, 'CCR': .1, 'U': .5, 'Q': None})+'\n')
-            subprocess.run([sys.executable, '-m', 'legal_rl.analyze', 'select', '--data', str(source), '--output', str(output), '--count', '1'], check=True)
+            source.write_text(json.dumps({'id': 'a', 'ECI': 0, 'CCR_AUC': .1, 'U': .5, 'Q': None})+'\n')
+            subprocess.run([sys.executable, '-m', 'legal_rl.analyze', 'select', '--data', str(source), '--output', str(output), '--count', '1', '--ccr-threshold', '.01'], check=True)
             self.assertEqual(json.loads(output.read_text())['id'], 'a')
 
 
@@ -289,9 +313,9 @@ class FeatureTests(unittest.TestCase):
     def test_prepare_drop_invalid_and_cli_statistics(self):
         with tempfile.TemporaryDirectory() as directory:
             data, out = Path(directory)/'data', Path(directory)/'out'
-            seed = self.row(diagnostic_status='ok', ECI=.2, CCR=.1, completion=COMPLETE, bottleneck='rule')
+            seed = self.row(diagnostic_status='ok', ECI=0, CCR_AUC=.1, completion=COMPLETE, bottleneck='rule')
             write_jsonl(data, [seed, dict(seed, id='bad', diagnostic_status='invalid')])
-            argv = ['prepare', '--data', str(data), '--output', str(out), '--drop-invalid']
+            argv = ['prepare', '--data', str(data), '--output', str(out), '--drop-invalid', '--ccr-threshold', '.01']
             from io import StringIO
             with patch.object(sys, 'argv', argv), patch('sys.stdout', new_callable=StringIO) as captured: prepare.main()
             self.assertEqual([r['id'] for r in read_jsonl(out)], ['x'])
@@ -306,7 +330,7 @@ class FeatureTests(unittest.TestCase):
         self.assertIn('封闭前提', nli); self.assertIn('反例', nli)
         self.assertIn('单被告', charge); self.assertIn('抗辩', charge)
         self.assertIn('恰好一个空格', nli)
-        for slot in ('facts', 'rule', 'exception', 'final'):
+        for slot in ('事实要素', '规范匹配', '例外/抗辩审查', '最终结论'):
             self.assertIn(f'[{slot}]', nli); self.assertIn(f'[{slot}]', charge)
 
     def test_unknown_flip_and_metadata_cli(self):
@@ -341,6 +365,33 @@ class FeatureTests(unittest.TestCase):
 
 
 class BoundaryTests(unittest.TestCase):
+    def test_fixed_verbalizer_eos_and_candidate_sequence_scores(self):
+        vocabulary = {'[UNK]': 0, 'p': 1, 'r': 2, '[最终结论]': 3, 'A': 4, 'B': 5, 'C': 6, '[EOS]': 7}
+        backend = FastTokenizer(WordLevel(vocabulary, unk_token='[UNK]'))
+        backend.pre_tokenizer = WhitespaceSplit()
+        tok = PreTrainedTokenizerFast(tokenizer_object=backend, unk_token='[UNK]', eos_token='[EOS]', pad_token='[EOS]')
+        model = tiny_model()
+        adapter = adapter_for(model, tok)
+        labels = ['A', 'A B', 'C']
+        with self.assertWarns(UserWarning):
+            encoding = adapter.encode_candidates(labels)
+        self.assertEqual(encoding.token_ids, [[4, 7], [4, 5, 7], [6, 7]])
+        self.assertEqual(encoding.lengths, [2, 3, 2])
+        self.assertTrue(encoding.terminated_with_eos)
+        for norm in (False, True):
+            raw = []
+            with torch.no_grad():
+                for target in encoding.token_ids:
+                    inputs = torch.tensor([[1, 2, 3, *target[:-1]]])
+                    logits = model(inputs, use_cache=False).logits[0, -len(target):].float().log_softmax(-1)
+                    tokens = logits.gather(-1, torch.tensor(target)[:, None]).double()
+                    raw.append(tokens.mean() if norm else tokens.sum())
+            expected = (torch.stack(raw) / 1.5).softmax(0)
+            actual = adapter.score_candidates([[0, 1, 2, 3, 0]], [[0, 1, 1, 1, 0]], encoding, length_norm=norm)
+            torch.testing.assert_close(actual, expected, atol=1e-7, rtol=1e-6)
+        with self.assertRaises(ValueError):
+            adapter.encode_candidates(['A', 'A'])
+
     def test_newline_answer_parsing_and_preserved_separator(self):
         for separator in (' ', '\n', '\n\n  ', ''):
             text = COMPLETE.replace('[final] A', '[final]' + separator + 'A')
@@ -360,7 +411,7 @@ class BoundaryTests(unittest.TestCase):
         for tok in (fast, Slow()):
             for separator in (' ', '\n', '\n\n'):
                 with patch.object(model, 'forward', wraps=model.forward) as forward:
-                    value = ccr(model, tok, 'p ', 'r\n[final]' + separator + 'A')
+                    value = ccr_endpoint_legacy(model, tok, 'p ', 'r\n[final]' + separator + 'A')
                 self.assertTrue(np.isfinite(value)); self.assertGreaterEqual(value, 0)
                 expected = fast.encode('p r\n[final]' + separator + 'A', add_special_tokens=False)
                 for call in forward.call_args_list:
@@ -412,24 +463,23 @@ class OOFTests(unittest.TestCase):
             import re
             i = int(re.search(r'question-(\d+)', text).group(1))
             return np.array([[0., 0.], [(-1 if labels[i] == 'A' else 1)*5., i%3]])
-        def checked_ccr(model, tok, text, completion):
-            import re
-            i = int(re.search(r'question-(\d+)', text).group(1))
-            self.assertNotIn(f'q{i}', current_fit_ids)
-            diagnosed.append(i)
-            return .1
+        real_diagnose = diagnose.diagnose_row
+        def checked_diagnose(row, *args, **kwargs):
+            self.assertNotIn(row['id'], current_fit_ids)
+            diagnosed.append(row['id'])
+            return real_diagnose(row, *args, **kwargs)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); data, out, probe = root/'in', root/'out', root/'probe.pkl'
             write_jsonl(data, rows)
             argv = ['diagnose', '--model', 'tiny', '--rollouts', str(data), '--output', str(out),
                     '--oof-folds', '4', '--fit-probe', str(probe)]
             with patch.object(sys, 'argv', argv), patch.object(diagnose, 'load_model', return_value=(None, TrainingTokenizer([]))), \
-                 patch.object(diagnose, 'hidden', side_effect=fake_hidden), patch.object(diagnose, 'ccr', side_effect=checked_ccr), \
+                 patch.object(diagnose, 'hidden', side_effect=fake_hidden), patch.object(diagnose, 'diagnose_row', side_effect=checked_diagnose), \
                  patch.object(diagnose, 'fit_probes', side_effect=checked_fit): diagnose.main()
             result = read_jsonl(out)
             self.assertEqual(len(result), len(rows)); self.assertEqual(len(diagnosed), len(rows))
             self.assertEqual(fitted_sizes, [60, 60, 60, 60, 80])
-            self.assertTrue(all(r['diagnostic_status'] == 'ok' and 0 <= r['ECI'] <= 1 and r['bottleneck'] for r in result))
+            self.assertTrue(all(r['diagnostic_status'] == 'ok' and 'ECI' not in r and r['bottleneck'] for r in result))
             self.assertEqual({r['oof_fold'] for r in result}, {0, 1, 2, 3})
             for i in range(80):
                 self.assertEqual(len({r['oof_fold'] for r in result if r['id'] == f'q{i}'}), 1)
@@ -442,24 +492,106 @@ class OOFTests(unittest.TestCase):
         rows = [dict(id=str(i), task='nli', labels=['A', 'B', 'C'], prediction=label, answer=label, completion=COMPLETE)
                 for i, label in enumerate(labels)]
         vectors = [{node: np.array([[float(i % 2), i / 100]]) for node in NODES} for i in range(len(rows))]
-        with patch.object(diagnose, 'ccr', return_value=.2), patch.object(diagnose, 'prompt', return_value='p'):
-            result = diagnose.oof_diagnose(rows, vectors, None, None, 4)
+        result = diagnose.oof_diagnose(rows, vectors, 4)
         rare = result[-1]
         self.assertTrue(rare['probe_unseen_predicted']); self.assertTrue(rare['probe_unseen_gold'])
         self.assertEqual(rare['probe_confidence']['start'], 0.)
         self.assertIn('C', rare['missing_labels'])
-        self.assertEqual(rare['ECI'], 0.)
+        self.assertNotIn('ECI', rare)
         self.assertEqual(len(result), len(rows))
 
     def test_oof_reports_task_fold_and_class_coverage_errors(self):
         rows = [dict(id=str(i), task='nli', labels=['A', 'B'], prediction='A') for i in range(16)]
         vectors = [{node: np.ones((1, 2)) for node in NODES} for _ in rows]
         with self.assertRaisesRegex(ValueError, 'nli: OOF fold 0:.*at least two observed classes'):
-            diagnose.oof_diagnose(rows, vectors, None, None, 4)
+            diagnose.oof_diagnose(rows, vectors, 4)
         with self.assertRaisesRegex(ValueError, 'question groups'):
-            diagnose.oof_diagnose(rows[:2], vectors[:2], None, None, 4)
+            diagnose.oof_diagnose(rows[:2], vectors[:2], 4)
         with self.assertRaisesRegex(ValueError, 'at least 2'):
-            diagnose.oof_diagnose(rows, vectors, None, None, 1)
+            diagnose.oof_diagnose(rows, vectors, 1)
 
 
 if __name__ == '__main__': unittest.main()
+
+class BenchmarkConversionTests(unittest.TestCase):
+    def test_conversion_and_filtering(self):
+        from legal_rl.convert_benchmarks import convert, MULTI
+        def row(i, cat, task, answer, text, dataset='test'):
+            return dict(sample_id=i, category=cat, task=task, answer=answer,
+                        input=text, dataset=dataset, meta={})
+        choices = '题目\nA: 一\nB: 二\nC: 三\nD: 四'
+        rows = [row('1', 'C', 'choice', 'CA', choices),
+                row('2', 'C', 'choice', 'BD', choices),
+                row('3', 'G', 'choice', '正确答案:C。', choices),
+                row('4', 'B', 'entailment', 'Correct', 'premise'),
+                row('5', 'E', 'open', 'answer', 'question'),
+                row('6', 'G', 'LEXam 选择4', '2', 'broken\n1. [\n2. \u0027', 'LEXam'),
+                row('7', 'A', 'judgment', '{"accusation":["a","b"]}', 'facts', 'CAIL2018'),
+                row('8', 'A', 'judgment', '{"accusation":["a"]}', 'facts', 'CAIL2018')]
+        kept, dropped = convert(rows)
+        self.assertEqual({r['sample_id'] for r in dropped}, {'5', '6', '7'})
+        self.assertEqual(kept[0]['answer'], 'AC')
+        self.assertEqual(kept[0]['labels'], MULTI)
+        self.assertEqual(kept[2]['answer'], 'C')
+        self.assertEqual(kept[3]['answer'], 'Yes')
+        for r in kept:
+            self.assertIn(r['answer'], r['labels'])
+            self.assertTrue(all(x['labels'] == r['labels'] for x in kept if x['task'] == r['task']))
+        with self.assertRaises(ValueError):
+            convert(rows, ['other'])
+
+    def test_prompt_routes(self):
+        from legal_rl.common import TASK_SEMANTICS
+        tok = TrainingTokenizer([])
+        for task, key in [('judgment_charge', 'judgment'), ('rule_yn', 'rule_yn'),
+                          ('case_multi_choice', 'case_choice'), ('similar_scm', 'similar_case'),
+                          ('legal_interp_rel', 'legal_interp'), ('qa_yn', 'legal_qa'),
+                          ('other', 'general')]:
+            result = prompt(dict(task=task, labels=['A', 'B'], text='题'), tok)
+            self.assertIn(TASK_SEMANTICS[key], result)
+            self.assertIn('不得翻译或加标点', result)
+
+    def test_contract_hypotheses_charge_and_minimum(self):
+        from legal_rl.convert_benchmarks import convert, CONTRACT_NLI_HYPOTHESES
+        def row(i, task, text='clause', meta=None):
+            return dict(sample_id=i, category='B', dataset='LegalBench', task='LegalBench/' + task,
+                        input=text, answer='Yes', meta=meta or {})
+        key = 'contract_nli_no_licensing'
+        rows = [row('known', key), row('meta', 'other', meta={'legalbench_task': key}),
+                row('existing', 'contract_nli_new', '[Hypothesis]\nExisting hypothesis.'),
+                row('unknown', 'contract_nli_new'),
+                dict(sample_id='charge', category='A', dataset='CAIL2018', task='x', input='facts',
+                     answer='{"accusation":["拐卖[妇女、儿童]"]}', meta={})]
+        kept, dropped = convert(rows, charge_labels=['拐卖[妇女、儿童]'])
+        self.assertEqual(len(CONTRACT_NLI_HYPOTHESES), 17)
+        self.assertIn(CONTRACT_NLI_HYPOTHESES[key], kept[0]['text'])
+        self.assertIn('[Hypothesis]', kept[1]['text'])
+        self.assertEqual(kept[2]['text'].count('[Hypothesis]'), 1)
+        self.assertEqual(dropped[0]['drop_reason'], 'missing_contract_nli_hypothesis')
+        self.assertEqual(kept[-1]['answer'], '拐卖妇女、儿童')
+        self.assertEqual(kept[-1]['labels'], ['拐卖妇女、儿童'])
+        kept, dropped = convert(rows, min_task_samples=2)
+        self.assertEqual([r['id'] for r in kept], ['known', 'meta', 'existing'])
+        self.assertIn('insufficient_task_samples', [r['drop_reason'] for r in dropped])
+        with self.assertRaises(ValueError):
+            convert(rows, min_task_samples=-1)
+
+    def test_minimum_task_samples_cli(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'in.jsonl'
+            out = Path(tmp) / 'out.jsonl'
+            dropped = Path(tmp) / 'drop.jsonl'
+            source.write_text(json.dumps(dict(sample_id='x', category='B', dataset='LegalBench',
+                                               task='LegalBench/ucc_v_common_law', input='facts',
+                                               answer='UCC', meta={})) + '\n')
+            command = [sys.executable, '-m', 'legal_rl.convert_benchmarks', str(source),
+                       '--output', str(out), '--dropped', str(dropped)]
+            subprocess.run(command, check=True, capture_output=True)
+            self.assertEqual(len(out.read_text().splitlines()), 1)
+            subprocess.run(command + ['--min-task-samples', '15'], check=True, capture_output=True)
+            self.assertEqual(out.read_text(), '')
+            self.assertEqual(json.loads(dropped.read_text())['drop_reason'], 'insufficient_task_samples')

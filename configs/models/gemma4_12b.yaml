@@ -1,0 +1,10 @@
+model: google/gemma-4-12B-it
+architecture: gemma4
+protocol: masked
+training:
+  mixed_precision: bf16
+  gradient_checkpointing: true
+  max_seq_length: 1536
+  grpo:
+    max_new_tokens: 192
+    grpo_micro_batch_size: 1

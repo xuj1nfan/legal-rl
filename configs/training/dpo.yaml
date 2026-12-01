@@ -1,0 +1,3 @@
+method: dpo
+beta: 0.1
+reference_model: null
