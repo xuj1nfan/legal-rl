@@ -10,7 +10,7 @@ from pathlib import Path
 import random
 
 from accelerate import Accelerator
-from accelerate.utils import set_seed
+from accelerate.utils import AutocastKwargs, set_seed
 from peft import LoraConfig, get_peft_model
 import torch
 import torch.nn.functional as F
@@ -231,8 +231,12 @@ def run(config):
     rows, weights = load_training_rows(config['data'], method, config.get('other_splits', {}),
                                        config.get('quadrants'), config.get('quadrant_weights'))
     verifier = verifier_from_config(config['verifier']) if method == 'grpo' else None
+    # Preference and rollout training mix gradient-free reference scores with
+    # the policy forward. Reusing their cached casts can change the autograd
+    # graph between the forward and activation-checkpoint recomputation.
+    autocast = [AutocastKwargs(cache_enabled=False)] if method != 'sft' else None
     a = Accelerator(cpu=config['device'] == 'cpu', mixed_precision=config['mixed_precision'],
-                    gradient_accumulation_steps=accumulation)
+                    gradient_accumulation_steps=accumulation, kwargs_handlers=autocast)
     output = Path(config['output'])
     occupied = int(output.exists() and any(output.iterdir()))
     if a.reduce(torch.tensor(occupied, device=a.device), reduction='sum').item():
