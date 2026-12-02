@@ -104,7 +104,8 @@ def fit_probes(rows, vectors, seed=42, validation_fraction=0.25, prior_rows=None
         if prior_rows is None:
             priors = {label: 1/len(labels) for label in labels}
         else:
-            source = {r['id']: r for r in prior_rows if r['task'] == task}
+            source = {r.get('question_id') or r['id']: r for r in prior_rows
+                      if (r.get('task') or r.get('task_type')) == task}
             if not source:
                 raise ValueError(f'Missing training prior data for {task}')
             priors = {label: sum(r['answer'] == label for r in source.values())/len(source) for label in labels}

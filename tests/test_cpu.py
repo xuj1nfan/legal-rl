@@ -128,8 +128,13 @@ class Tests(unittest.TestCase):
             label = 'A' if i%2 == 0 else 'B'
             rows.append(dict(id=str(i), task='nli', labels=['A', 'B'], prediction=label, answer='A'))
             vectors.append({node: np.array([[0., 0.], [(-1 if label == 'A' else 1)*5., i%3]]) for node in NODES})
-        bundle = fit_probes(rows, vectors)
+        priors = [dict(question_id='prior-a', task_type='nli', answer='A'),
+                  dict(question_id='prior-a', id='prior-a-other-trajectory', task_type='nli', answer='A'),
+                  dict(question_id='prior-b', task_type='nli', answer='A'),
+                  dict(id='prior-c', task='nli', answer='B')]
+        bundle = fit_probes(rows, vectors, prior_rows=priors)
         task = bundle['tasks']['nli']
+        self.assertEqual(task['priors'], {'A': 2/3, 'B': 1/3})
         self.assertEqual(task['layer'], 1)
         self.assertEqual(len({id(p) for p in task['probes'].values()}), len(NODES))
         diagnosed = diagnose_row({**rows[1], 'ECI': 0, 'CCR_AUC': 0.2}, vectors[1], task)

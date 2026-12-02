@@ -40,6 +40,39 @@ python -m legal_rl.rollouts --model-config configs/models/qwen35-4b.yaml \
 
 自检结果见 [CCR 通路隔离自检](reports/intervention_isolation.md)。复现可运行 `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 python -m pytest -q -s tests/test_intervention_isolation.py`。
 
+## SLJA 罪名预测
+
+用以下命令把冻结的 SLJA 数据包转换为训练和评测 JSONL，并生成记录源文件及派生文件哈希的 `audit.json`。
+
+```bash
+python -m legal_rl.prepare_slja --source data/SLJA --output runs/slja-v1/data
+```
+
+训练和评测使用同一份四槽位提示。事实槽将「成立」映射为 `yes`，规范槽将「满足」映射为 `yes`。例外槽以是否存在需要保留的情形为判断对象，因此「保留」为 `yes`，「排除」为 `no`。材料不足时允许模型使用 `unknown`。评测视图使用 `fact` 作为 `text`，并保留题号、案件分组、罪名候选顺序及金标。
+
+同题训练使用 `sft_dpo_aligned.jsonl`、`dpo.jsonl` 和 `grpo_sft_dpo_aligned.jsonl`，三者按同一顺序包含 2,980 题。转换检查三种负样本的数量、来源、结论和局部修改范围。源报告的长度放宽对按原始 `chosen` 长度的 15% 相对差标记，原始 pilot 状态保存在审计中。
+
+Qwen3.5-4B 和 9B 可用同一个四卡入口手动启动。`--dry-run` 只打印命令，可放在子命令前预览。
+
+```bash
+python3 scripts/run_slja_qwen.py --dry-run run
+python3 scripts/run_slja_qwen.py run
+```
+
+`run` 完成两款基座的四个划分后自动训练两款 SFT。训练期间写入每 rank 的损失与 Token 日志，并在 0%、25%、50%、100% 保存检查点和累计预算。训练退出后依次评估这些检查点。0% 复用已测基座，其他检查点在同一个锁定测试集上重测 ECI/CCR，并使用各自的探针集轨迹拟合探针。每个检查点的 `migration.jsonl` 保存逐题指标、Accuracy、Macro-F1 和四象限迁移，阈值沿用同款基座开发集。C/E/Q 与两类行为对照需要经核验的注释或案例对，进度文件 `pipeline.json` 记录这些项目的状态。
+
+也可以单独运行阶段。
+
+```bash
+python3 scripts/run_slja_qwen.py measure all
+python3 scripts/run_slja_qwen.py sft both
+python3 scripts/run_slja_qwen.py evaluate-sft
+```
+
+`measure all` 依次测量 `dev`、`probe`、`train`、`test`，每款模型在两张卡上各跑一个分片。开发集完成后，脚本保存该模型的 CCR-AUC 中位数，再开放该输出目录的 `test` 测量。相同命令可续跑。`sft both` 使用 GPU 0、1 训练 4B，GPU 2、3 训练 9B，每个模型 1,490 个优化步，覆盖同一份 2,980 题的对齐 SFT 集。`sft 4b` 或 `sft 9b` 用四卡训练一个模型，共 745 步。两类命令都占用四张卡，请依次执行。
+
+默认输入为 `runs/slja-v1/data`。产物写入 `runs/slja-qwen` 下的 `mechanism/`、`sft/` 和 `evaluation/`。测量中断可重跑原命令续接分片，训练结束后的评估中断可用同一输出目录的 `evaluate-sft` 继续。可在子命令前用 `--data`、`--output` 或 `--gpus` 指定其他路径或设备。SFT 短跑可用 `--output runs/slja-qwen-smoke sft both --steps 2`，独立保存产物。
+
 ## SFT、DPO、GRPO
 
 ```bash

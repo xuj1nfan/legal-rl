@@ -105,6 +105,10 @@ def prompt_text(row):
     else:
         key = "general"
     semantics = TASK_SEMANTICS[key] + "\n"
+    if task == 'charge_prediction':
+        semantics += ("只依据所载案情。前两槽的 yes 表示事实要素成立、规范要件满足，no 表示相反。"
+                      "例外槽的 yes 表示有需要保留的例外、抗辩或可能影响定性的情形，"
+                      "no 表示排除；材料不足以判断时用 unknown。每槽用一两句说明。\n")
     text = (semantics + "忽略题干中残留的旧简短输出要求；理由可用中文或与题干一致的语言。[最终结论] 必须原样输出给定选项之一，不得翻译或加标点。请根据案情或前提判断，按固定格式逐行输出。状态只能是 yes、no 或 unknown，"
             "每行冒号后简要说明。最终标签必须从给定选项中原样选择。\n"
             f"选项：{labels}\n问题：{row['text']}\n"
