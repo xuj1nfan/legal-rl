@@ -293,6 +293,54 @@ def pipeline(args, gpus, env):
     record_stage(args, 'complete')
 
 
+def gpu_usage(gpus, *, idle_memory_mib=0):
+    def query(option):
+        result = subprocess.run(['nvidia-smi', option, '--format=csv,noheader,nounits'],
+                                check=True, capture_output=True, text=True, timeout=10)
+        return [tuple(field.strip() for field in line.split(',')) for line in result.stdout.splitlines() if line.strip()]
+
+    devices = {}
+    for index, uuid, memory, utilization in query('--query-gpu=index,uuid,memory.used,utilization.gpu'):
+        devices[index] = devices[uuid] = (uuid, memory, utilization)
+    missing = [gpu for gpu in gpus if gpu not in devices]
+    if missing or len({devices[gpu][0] for gpu in gpus}) != len(gpus):
+        raise RuntimeError(f'Expected four distinct physical GPUs for {gpus}; unknown IDs: {missing}')
+    active = {uuid for uuid, _ in query('--query-compute-apps=gpu_uuid,pid')}
+    busy = []
+    for gpu in gpus:
+        uuid, memory, utilization = devices[gpu]
+        if int(memory) > idle_memory_mib or int(utilization) or uuid in active:
+            busy.append(f'{gpu} ({memory} MiB, {utilization}%)')
+    return busy
+
+
+def wait_for_pipeline(progress, gpus):
+    previous = None
+    while True:
+        try:
+            status_data = json.loads(progress.read_text(encoding='utf-8'))
+            stage = status_data.get('stage') if isinstance(status_data, dict) else None
+        except (OSError, ValueError) as error:
+            status = f'waiting for a readable pipeline status at {progress} ({error})'
+        else:
+            if stage != 'complete':
+                status = f'waiting for {progress.parent.name} to finish (stage: {stage})'
+            else:
+                try:
+                    busy = gpu_usage(gpus)
+                except (OSError, subprocess.SubprocessError, ValueError) as error:
+                    status = f'waiting for a valid GPU status ({error})'
+                else:
+                    if not busy:
+                        print(f'{progress.parent.name} complete and GPUs {", ".join(gpus)} idle. Starting experiment.', flush=True)
+                        return
+                    status = f'{progress.parent.name} complete; waiting for GPUs {", ".join(busy)}'
+        if status != previous:
+            print(status, flush=True)
+            previous = status
+        time.sleep(30)
+
+
 def handle_term(_signal, _frame):
     raise KeyboardInterrupt
 
@@ -305,6 +353,7 @@ def main():
     parser.add_argument('--data', type=Path, default=ROOT / 'runs/slja-v1/data')
     parser.add_argument('--output', type=Path, default=ROOT / 'runs/slja-qwen')
     parser.add_argument('--dry-run', action='store_true', help='Print commands without starting workers')
+    parser.add_argument('--wait-for-pipeline', type=Path, help='Before run, wait for this pipeline.json and idle GPUs')
     subparsers = parser.add_subparsers(dest='action', required=True)
     eval_parser = subparsers.add_parser('measure', help='Measure both base models using two GPUs each')
     eval_parser.add_argument('split', choices=(*SPLITS, 'all'), nargs='?', default='all')
@@ -326,6 +375,11 @@ def main():
     try:
         env = runtime_env()
         if args.action == 'run':
+            if args.wait_for_pipeline and not args.dry_run:
+                progress = args.wait_for_pipeline.expanduser().resolve()
+                if progress == args.output / 'pipeline.json':
+                    raise ValueError('The upstream pipeline must use a different output directory')
+                wait_for_pipeline(progress, gpus)
             pipeline(args, gpus, env)
         elif args.action == 'evaluate-sft':
             evaluate_sft(args, gpus, env)

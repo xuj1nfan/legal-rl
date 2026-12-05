@@ -1,0 +1,10 @@
+﻿run,milestone,num_train_samples,generated_tokens,optimized_tokens,optimizer_steps,gpu_wall_time_sec,peak_vram_gb,source_path
+SLJA two-step SFT smoke,0,0,0,0,0,0.0004320535808801651,8.048541069030762,runs/slja-v1/smoke/sft/checkpoint-000/budget.json
+SLJA two-step SFT smoke,25,1,0,260,1,1.9210159964859486,8.967608451843262,runs/slja-v1/smoke/sft/checkpoint-025/budget.json
+SLJA two-step SFT smoke,50,1,0,260,1,2.5101776123046875,8.967608451843262,runs/slja-v1/smoke/sft/checkpoint-050/budget.json
+SLJA two-step SFT smoke,100,2,0,475,2,4.2694962322711945,9.082959175109863,runs/slja-v1/smoke/sft/checkpoint-100/budget.json
+SLJA early single-GPU SFT,0,0,0,0,0,0.00038680993020534515,8.048541069030762,runs/slja-v1/training/sft/checkpoint-000/budget.json
+Synthetic one-step GPU SFT,0,0,0,0,0,0.0003095511347055435,7.9578351974487305,runs/local-model-gpu-check.mzJTiE/qwen35-4b-sft/checkpoint-000/budget.json
+Synthetic one-step GPU SFT,25,1,0,50,1,1.7337551359087229,8.203600406646729,runs/local-model-gpu-check.mzJTiE/qwen35-4b-sft/checkpoint-025/budget.json
+Synthetic one-step GPU SFT,50,1,0,50,1,2.2555401641875505,8.203600406646729,runs/local-model-gpu-check.mzJTiE/qwen35-4b-sft/checkpoint-050/budget.json
+Synthetic one-step GPU SFT,100,1,0,50,1,2.7665840424597263,8.203600406646729,runs/local-model-gpu-check.mzJTiE/qwen35-4b-sft/checkpoint-100/budget.json

@@ -1,0 +1,136 @@
+﻿dataset,model,milestone,split,kind,status,n
+SLJA,Qwen3.5-4B,0,dev,eci_status,illegal_final_label,4
+SLJA,Qwen3.5-4B,0,dev,eci_status,ok,496
+SLJA,Qwen3.5-4B,0,dev,ccr_status,illegal_final_label,4
+SLJA,Qwen3.5-4B,0,dev,ccr_status,ok,496
+SLJA,Qwen3.5-4B,0,probe,eci_status,illegal_final_label,5
+SLJA,Qwen3.5-4B,0,probe,eci_status,ok,395
+SLJA,Qwen3.5-4B,0,probe,ccr_status,illegal_final_label,5
+SLJA,Qwen3.5-4B,0,probe,ccr_status,ok,395
+SLJA,Qwen3.5-4B,0,train,eci_status,illegal_final_label,23
+SLJA,Qwen3.5-4B,0,train,eci_status,ok,2977
+SLJA,Qwen3.5-4B,0,train,ccr_status,illegal_final_label,23
+SLJA,Qwen3.5-4B,0,train,ccr_status,ok,2977
+SLJA,Qwen3.5-4B,0,test,eci_status,illegal_final_label,5
+SLJA,Qwen3.5-4B,0,test,eci_status,ok,795
+SLJA,Qwen3.5-4B,0,test,ccr_status,illegal_final_label,5
+SLJA,Qwen3.5-4B,0,test,ccr_status,ok,795
+SLJA,Qwen3.5-4B,0,probe,linear_probe_fit,fit_included,395
+SLJA,Qwen3.5-4B,0,probe,linear_probe_fit,Invalid prediction,5
+SLJA,Qwen3.5-4B,25,test,eci_status,illegal_final_label,3
+SLJA,Qwen3.5-4B,25,test,eci_status,ok,797
+SLJA,Qwen3.5-4B,25,test,ccr_status,illegal_final_label,3
+SLJA,Qwen3.5-4B,25,test,ccr_status,ok,797
+SLJA,Qwen3.5-4B,25,probe,linear_probe_fit,fit_included,400
+SLJA,Qwen3.5-4B,50,test,eci_status,illegal_final_label,2
+SLJA,Qwen3.5-4B,50,test,eci_status,ok,798
+SLJA,Qwen3.5-4B,50,test,ccr_status,illegal_final_label,2
+SLJA,Qwen3.5-4B,50,test,ccr_status,ok,798
+SLJA,Qwen3.5-4B,50,probe,linear_probe_fit,fit_included,399
+SLJA,Qwen3.5-4B,50,probe,linear_probe_fit,Invalid prediction,1
+SLJA,Qwen3.5-4B,100,test,eci_status,illegal_final_label,2
+SLJA,Qwen3.5-4B,100,test,eci_status,ok,798
+SLJA,Qwen3.5-4B,100,test,ccr_status,illegal_final_label,2
+SLJA,Qwen3.5-4B,100,test,ccr_status,ok,798
+SLJA,Qwen3.5-4B,100,probe,linear_probe_fit,fit_included,400
+SLJA,Qwen3.5-9B,0,dev,eci_status,illegal_final_label,4
+SLJA,Qwen3.5-9B,0,dev,eci_status,ok,496
+SLJA,Qwen3.5-9B,0,dev,ccr_status,illegal_final_label,4
+SLJA,Qwen3.5-9B,0,dev,ccr_status,ok,496
+SLJA,Qwen3.5-9B,0,probe,eci_status,illegal_final_label,2
+SLJA,Qwen3.5-9B,0,probe,eci_status,ok,398
+SLJA,Qwen3.5-9B,0,probe,ccr_status,illegal_final_label,2
+SLJA,Qwen3.5-9B,0,probe,ccr_status,ok,398
+SLJA,Qwen3.5-9B,0,train,eci_status,illegal_final_label,6
+SLJA,Qwen3.5-9B,0,train,eci_status,ok,2994
+SLJA,Qwen3.5-9B,0,train,ccr_status,illegal_final_label,6
+SLJA,Qwen3.5-9B,0,train,ccr_status,ok,2994
+SLJA,Qwen3.5-9B,0,test,eci_status,illegal_final_label,2
+SLJA,Qwen3.5-9B,0,test,eci_status,ok,798
+SLJA,Qwen3.5-9B,0,test,ccr_status,illegal_final_label,2
+SLJA,Qwen3.5-9B,0,test,ccr_status,ok,798
+SLJA,Qwen3.5-9B,0,probe,linear_probe_fit,fit_included,398
+SLJA,Qwen3.5-9B,0,probe,linear_probe_fit,Invalid prediction,2
+SLJA,Qwen3.5-9B,25,test,eci_status,illegal_final_label,2
+SLJA,Qwen3.5-9B,25,test,eci_status,ok,798
+SLJA,Qwen3.5-9B,25,test,ccr_status,illegal_final_label,2
+SLJA,Qwen3.5-9B,25,test,ccr_status,ok,798
+SLJA,Qwen3.5-9B,25,probe,linear_probe_fit,fit_included,399
+SLJA,Qwen3.5-9B,25,probe,linear_probe_fit,Invalid prediction,1
+SLJA,Qwen3.5-9B,50,test,eci_status,illegal_final_label,4
+SLJA,Qwen3.5-9B,50,test,eci_status,ok,796
+SLJA,Qwen3.5-9B,50,test,ccr_status,illegal_final_label,4
+SLJA,Qwen3.5-9B,50,test,ccr_status,ok,796
+SLJA,Qwen3.5-9B,50,probe,linear_probe_fit,fit_included,397
+SLJA,Qwen3.5-9B,50,probe,linear_probe_fit,Invalid prediction,1
+SLJA,Qwen3.5-9B,50,probe,linear_probe_fit,"Missing, repeated or unordered structured slot",2
+SLJA,Qwen3.5-9B,100,test,eci_status,illegal_final_label,2
+SLJA,Qwen3.5-9B,100,test,eci_status,ok,798
+SLJA,Qwen3.5-9B,100,test,ccr_status,illegal_final_label,2
+SLJA,Qwen3.5-9B,100,test,ccr_status,ok,798
+SLJA,Qwen3.5-9B,100,probe,linear_probe_fit,fit_included,400
+LexEval,Qwen3.5-4B,0,dev,eci_status,illegal_final_label,14
+LexEval,Qwen3.5-4B,0,dev,eci_status,ok,486
+LexEval,Qwen3.5-4B,0,dev,ccr_status,illegal_final_label,14
+LexEval,Qwen3.5-4B,0,dev,ccr_status,ok,486
+LexEval,Qwen3.5-4B,0,probe,eci_status,illegal_final_label,20
+LexEval,Qwen3.5-4B,0,probe,eci_status,ok,380
+LexEval,Qwen3.5-4B,0,probe,ccr_status,illegal_final_label,20
+LexEval,Qwen3.5-4B,0,probe,ccr_status,ok,380
+LexEval,Qwen3.5-4B,0,train,eci_status,illegal_final_label,144
+LexEval,Qwen3.5-4B,0,train,eci_status,ok,3739
+LexEval,Qwen3.5-4B,0,train,ccr_status,illegal_final_label,144
+LexEval,Qwen3.5-4B,0,train,ccr_status,ok,3739
+LexEval,Qwen3.5-4B,0,test,eci_status,illegal_final_label,22
+LexEval,Qwen3.5-4B,0,test,eci_status,ok,778
+LexEval,Qwen3.5-4B,0,test,ccr_status,illegal_final_label,22
+LexEval,Qwen3.5-4B,0,test,ccr_status,ok,778
+LexEval,Qwen3.5-4B,0,probe,linear_probe_fit,fit_included,379
+LexEval,Qwen3.5-4B,0,probe,linear_probe_fit,Invalid prediction,17
+LexEval,Qwen3.5-4B,0,probe,linear_probe_fit,"Missing, repeated or unordered structured slot",4
+LexEval,Qwen3.5-4B,25,test,eci_status,illegal_final_label,1
+LexEval,Qwen3.5-4B,25,test,eci_status,ok,799
+LexEval,Qwen3.5-4B,25,test,ccr_status,illegal_final_label,1
+LexEval,Qwen3.5-4B,25,test,ccr_status,ok,799
+LexEval,Qwen3.5-4B,25,probe,linear_probe_fit,fit_included,396
+LexEval,Qwen3.5-4B,25,probe,linear_probe_fit,Invalid prediction,2
+LexEval,Qwen3.5-4B,25,probe,linear_probe_fit,"Missing, repeated or unordered structured slot",2
+LexEval,Qwen3.5-4B,50,test,eci_status,illegal_final_label,3
+LexEval,Qwen3.5-4B,50,test,eci_status,ok,797
+LexEval,Qwen3.5-4B,50,test,ccr_status,illegal_final_label,3
+LexEval,Qwen3.5-4B,50,test,ccr_status,ok,797
+LexEval,Qwen3.5-4B,50,probe,linear_probe_fit,fit_included,400
+LexEval,Qwen3.5-4B,100,test,eci_status,ok,800
+LexEval,Qwen3.5-4B,100,test,ccr_status,ok,800
+LexEval,Qwen3.5-4B,100,probe,linear_probe_fit,fit_included,399
+LexEval,Qwen3.5-4B,100,probe,linear_probe_fit,"Missing, repeated or unordered structured slot",1
+LexEval,Qwen3.5-9B,0,dev,eci_status,illegal_final_label,41
+LexEval,Qwen3.5-9B,0,dev,eci_status,ok,459
+LexEval,Qwen3.5-9B,0,dev,ccr_status,illegal_final_label,41
+LexEval,Qwen3.5-9B,0,dev,ccr_status,ok,459
+LexEval,Qwen3.5-9B,0,probe,eci_status,illegal_final_label,37
+LexEval,Qwen3.5-9B,0,probe,eci_status,ok,363
+LexEval,Qwen3.5-9B,0,probe,ccr_status,illegal_final_label,37
+LexEval,Qwen3.5-9B,0,probe,ccr_status,ok,363
+LexEval,Qwen3.5-9B,0,train,eci_status,illegal_final_label,355
+LexEval,Qwen3.5-9B,0,train,eci_status,ok,3528
+LexEval,Qwen3.5-9B,0,train,ccr_status,illegal_final_label,355
+LexEval,Qwen3.5-9B,0,train,ccr_status,ok,3528
+LexEval,Qwen3.5-9B,0,test,eci_status,illegal_final_label,68
+LexEval,Qwen3.5-9B,0,test,eci_status,ok,732
+LexEval,Qwen3.5-9B,0,test,ccr_status,illegal_final_label,68
+LexEval,Qwen3.5-9B,0,test,ccr_status,ok,732
+LexEval,Qwen3.5-9B,0,probe,linear_probe_fit,fit_included,362
+LexEval,Qwen3.5-9B,0,probe,linear_probe_fit,Invalid prediction,37
+LexEval,Qwen3.5-9B,0,probe,linear_probe_fit,"Missing, repeated or unordered structured slot",1
+LexEval,Qwen3.5-9B,25,test,eci_status,ok,800
+LexEval,Qwen3.5-9B,25,test,ccr_status,ok,800
+LexEval,Qwen3.5-9B,25,probe,linear_probe_fit,fit_included,400
+LexEval,Qwen3.5-9B,50,test,eci_status,illegal_final_label,1
+LexEval,Qwen3.5-9B,50,test,eci_status,ok,799
+LexEval,Qwen3.5-9B,50,test,ccr_status,illegal_final_label,1
+LexEval,Qwen3.5-9B,50,test,ccr_status,ok,799
+LexEval,Qwen3.5-9B,50,probe,linear_probe_fit,fit_included,400
+LexEval,Qwen3.5-9B,100,test,eci_status,ok,800
+LexEval,Qwen3.5-9B,100,test,ccr_status,ok,800
+LexEval,Qwen3.5-9B,100,probe,linear_probe_fit,fit_included,400

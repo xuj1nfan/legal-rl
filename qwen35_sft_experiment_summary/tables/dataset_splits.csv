@@ -1,0 +1,11 @@
+﻿dataset,split,n,case_groups,label_counts,source_path,source_sha256
+SLJA,dev,500,500,"{""诈骗罪"":50,""信用卡诈骗罪"":50,""交通肇事罪"":50,""盗窃罪"":50,""危险驾驶罪"":50,""非法持有毒品罪"":50,""容留他人吸毒罪"":50,""妨害公务罪"":50,""故意伤害罪"":50,""抢劫罪"":50}",runs/slja-v1/data/dev.jsonl,0ff57936b6bd68a0bd0e66b5658aa14e6913c2a32fa609fefda071827b0eafef
+SLJA,probe,400,400,"{""诈骗罪"":40,""盗窃罪"":40,""故意伤害罪"":40,""交通肇事罪"":40,""非法持有毒品罪"":40,""信用卡诈骗罪"":40,""妨害公务罪"":40,""抢劫罪"":40,""容留他人吸毒罪"":40,""危险驾驶罪"":40}",runs/slja-v1/data/probe.jsonl,f96cb96764b748b10c3d6894803ce7746e924c8a32a4b37ca41970d1ac86d08c
+SLJA,train,3000,3000,"{""信用卡诈骗罪"":300,""容留他人吸毒罪"":300,""非法持有毒品罪"":300,""危险驾驶罪"":300,""盗窃罪"":300,""妨害公务罪"":300,""故意伤害罪"":300,""诈骗罪"":300,""交通肇事罪"":300,""抢劫罪"":300}",runs/slja-v1/data/train.jsonl,9a8b514eb963ffb9758884fdbb7a5c490da48fa27ff9c7f3d1d2ddd959da50df
+SLJA,test,800,800,"{""信用卡诈骗罪"":80,""妨害公务罪"":80,""诈骗罪"":80,""危险驾驶罪"":80,""容留他人吸毒罪"":80,""交通肇事罪"":80,""盗窃罪"":80,""非法持有毒品罪"":80,""抢劫罪"":80,""故意伤害罪"":80}",runs/slja-v1/data/test.jsonl,3c4bfaba1bc76e40502316894c42f6701b63dfa8ca916b292fb0fb9866fa8ffc
+SLJA,sft_dpo_aligned,2980,2980,"{""信用卡诈骗罪"":294,""危险驾驶罪"":300,""故意伤害罪"":299,""交通肇事罪"":300,""诈骗罪"":293,""盗窃罪"":298,""非法持有毒品罪"":298,""妨害公务罪"":298,""抢劫罪"":300,""容留他人吸毒罪"":300}",runs/slja-v1/data/sft_dpo_aligned.jsonl,491f1025f7ba25d68c95b95b21986f93521238a88e9a6af0da29eda726086f28
+LexEval,dev,500,499,"{""A"":125,""D"":125,""B"":125,""C"":125}",runs/lexeval-v1/data/dev.jsonl,8d05a45b3f5e790ac5e322e915dc10e4e2617f1f2d483b59470e519be54baeb6
+LexEval,probe,400,399,"{""C"":100,""A"":100,""B"":100,""D"":100}",runs/lexeval-v1/data/probe.jsonl,ee19dfc197fe5a08eb3a3c4894abfa686699150da0090495b8685d8647c9adda
+LexEval,train,3883,3800,"{""A"":966,""B"":977,""C"":966,""D"":974}",runs/lexeval-v1/data/train.jsonl,5c790374648bb5725937b2145dd5611dac41006d356c866e90d321f9677760f6
+LexEval,test,800,796,"{""B"":200,""D"":200,""C"":200,""A"":200}",runs/lexeval-v1/data/test.jsonl,d6673bbeb1c3958bc3ff969d5870ffbe0d52e40fa9c23272fdaa2a1684c7f172
+LexEval,sft_dpo_aligned,3636,3554,"{""D"":928,""A"":905,""B"":914,""C"":889}",runs/lexeval-v1/data/sft_dpo_aligned.jsonl,d7b13ae475ceeaacc110d9c5f6f9aef3e21a99e2f9e97ff9b6ee774e7464222d

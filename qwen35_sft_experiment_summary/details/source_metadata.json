@@ -1,0 +1,4638 @@
+{
+  "SLJA": {
+    "audit": {
+      "source": "/data/xujinfan/projects/FLIP/data/SLJA",
+      "source_sha256": {
+        "train.jsonl": "cf314120c33a1717013372b0d8c7a326eeda99446c4a39268b47162fcdb31fd9",
+        "probe.jsonl": "d639a065df3fb5dbd9999ecdb83b44d597525099d626ea1dcce1bb9744526861",
+        "dev.jsonl": "1cb9e13c6a7cbba4dd914e0420113473f449ba15c18f3d3f0a032f1d15ebb0b3",
+        "test.jsonl": "187cfb1c2f5f6f586160c7ee75b4868cd8a40ccbe149ce76ec8a4012216bd5cd",
+        "sft.jsonl": "6fbfbbacd207900a102327d7570123346476eb73db965ccf57be3915e316afaf",
+        "dpo.jsonl": "cf4dcd157fac95a38491002a905c25431ac09f01bb9487858176e834992149e2",
+        "grpo.jsonl": "1ea1bda033a4c06eaf972dd39132293ff63e8cd46bc564acd9c5937836e16920",
+        "sft_dpo_aligned.jsonl": "f44616cc5f324bbedc87f1f2dcadfbc11f478971fcabd10a9b9571df24bfda40",
+        "grpo_sft_dpo_aligned.jsonl": "97c9e939666bb33a180e216560eaaa6e4cb948c7620f0549c0664f1787d518ac"
+      },
+      "labels": [
+        "盗窃罪",
+        "抢劫罪",
+        "诈骗罪",
+        "信用卡诈骗罪",
+        "故意伤害罪",
+        "妨害公务罪",
+        "危险驾驶罪",
+        "交通肇事罪",
+        "容留他人吸毒罪",
+        "非法持有毒品罪"
+      ],
+      "split_counts": {
+        "train": 3000,
+        "probe": 400,
+        "dev": 500,
+        "test": 800
+      },
+      "training_counts": {
+        "sft": 2989,
+        "dpo": 2980,
+        "grpo": 3000,
+        "sft_dpo_aligned": 2980,
+        "grpo_sft_dpo_aligned": 2980
+      },
+      "state_mapping": {
+        "facts": {
+          "成立": "yes",
+          "不成立": "no"
+        },
+        "rule": {
+          "满足": "yes",
+          "不满足": "no"
+        },
+        "exception": {
+          "保留": "yes",
+          "排除": "no"
+        }
+      },
+      "preferences": {
+        "negative_types": {
+          "hard": 1192,
+          "shortcut": 894,
+          "anti_relay": 894
+        },
+        "negative_sources": {
+          "targeted_synthesis": 1027,
+          "targeted_repair": 160,
+          "historical_blind": 5,
+          "exception_shortcut": 894,
+          "conclusion_replacement": 894
+        },
+        "source_relaxed_by_type": {
+          "hard": 148
+        },
+        "source_relaxed_relative_cutoff": 0.15,
+        "source_pilot_checks_passed": false,
+        "source_sft_slots_below_60": {
+          "fact": 56,
+          "matching": 10,
+          "exception": 428
+        },
+        "canonical_mean_chosen_chars": 315.4419463087248,
+        "canonical_mean_rejected_chars": 303.3057046979866,
+        "canonical_relative_mean_gap": 0.03847377228284164
+      },
+      "view_sha256": {
+        "train.jsonl": "9a8b514eb963ffb9758884fdbb7a5c490da48fa27ff9c7f3d1d2ddd959da50df",
+        "probe.jsonl": "f96cb96764b748b10c3d6894803ce7746e924c8a32a4b37ca41970d1ac86d08c",
+        "dev.jsonl": "0ff57936b6bd68a0bd0e66b5658aa14e6913c2a32fa609fefda071827b0eafef",
+        "test.jsonl": "3c4bfaba1bc76e40502316894c42f6701b63dfa8ca916b292fb0fb9866fa8ffc",
+        "sft.jsonl": "d972d109b6b7fc22b1715d61e1c40ec7121c177636e74c89b57b5ce0df68bbd0",
+        "dpo.jsonl": "30ce297ec5dc2a8a27981ab85d2ebaddb1f1be09d43fd2a825625a81583fdfaa",
+        "grpo.jsonl": "6586322f300c3b4f55defe0052523f8bb6eec450ae6dc4b634232b427023e7d6",
+        "sft_dpo_aligned.jsonl": "491f1025f7ba25d68c95b95b21986f93521238a88e9a6af0da29eda726086f28",
+        "grpo_sft_dpo_aligned.jsonl": "1766ea0207377008ef21b474e0a979a64e526492602942a93279ec24186d15a1"
+      }
+    },
+    "pipeline": {
+      "stage": "complete",
+      "milestones": [
+        0,
+        25,
+        50,
+        100
+      ],
+      "behavior_status": {
+        "C/E/Q": "reviewed slot interventions required",
+        "legal_condition_response": "verified case pairs required",
+        "irrelevant_perturbation_consistency": "verified case pairs required"
+      }
+    },
+    "labels": [
+      "盗窃罪",
+      "抢劫罪",
+      "诈骗罪",
+      "信用卡诈骗罪",
+      "故意伤害罪",
+      "妨害公务罪",
+      "危险驾驶罪",
+      "交通肇事罪",
+      "容留他人吸毒罪",
+      "非法持有毒品罪"
+    ],
+    "models": {
+      "Qwen3.5-4B": {
+        "baseline_sources": {
+          "dev": "runs/slja-qwen/mechanism/4b/dev.jsonl",
+          "probe": "runs/slja-qwen/mechanism/4b/probe.jsonl",
+          "train": "runs/slja-qwen/mechanism/4b/train.jsonl",
+          "test": "runs/slja-qwen/mechanism/4b/test.jsonl"
+        },
+        "checkpoint_sources": {
+          "0": {
+            "test": "runs/slja-qwen/mechanism/4b/test.jsonl",
+            "probe_rollouts": "runs/slja-qwen/mechanism/4b/probe.jsonl",
+            "migration": "runs/slja-qwen/evaluation/4b/checkpoint-000/migration.jsonl",
+            "probe_fit": "runs/slja-qwen/evaluation/4b/checkpoint-000/probe.pkl",
+            "probe_invalid": "runs/slja-qwen/evaluation/4b/checkpoint-000/probe-invalid.jsonl"
+          },
+          "25": {
+            "test": "runs/slja-qwen/evaluation/4b/checkpoint-025/test.jsonl",
+            "probe_rollouts": "runs/slja-qwen/evaluation/4b/checkpoint-025/probe.jsonl",
+            "migration": "runs/slja-qwen/evaluation/4b/checkpoint-025/migration.jsonl",
+            "probe_fit": "runs/slja-qwen/evaluation/4b/checkpoint-025/probe.pkl",
+            "probe_invalid": "runs/slja-qwen/evaluation/4b/checkpoint-025/probe-invalid.jsonl"
+          },
+          "50": {
+            "test": "runs/slja-qwen/evaluation/4b/checkpoint-050/test.jsonl",
+            "probe_rollouts": "runs/slja-qwen/evaluation/4b/checkpoint-050/probe.jsonl",
+            "migration": "runs/slja-qwen/evaluation/4b/checkpoint-050/migration.jsonl",
+            "probe_fit": "runs/slja-qwen/evaluation/4b/checkpoint-050/probe.pkl",
+            "probe_invalid": "runs/slja-qwen/evaluation/4b/checkpoint-050/probe-invalid.jsonl"
+          },
+          "100": {
+            "test": "runs/slja-qwen/evaluation/4b/checkpoint-100/test.jsonl",
+            "probe_rollouts": "runs/slja-qwen/evaluation/4b/checkpoint-100/probe.jsonl",
+            "migration": "runs/slja-qwen/evaluation/4b/checkpoint-100/migration.jsonl",
+            "probe_fit": "runs/slja-qwen/evaluation/4b/checkpoint-100/probe.pkl",
+            "probe_invalid": "runs/slja-qwen/evaluation/4b/checkpoint-100/probe-invalid.jsonl"
+          }
+        },
+        "official_baseline": {
+          "dev": {
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "split": "dev",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 500,
+            "eci_valid": 496,
+            "ccr_valid": 496,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.992,
+            "ccr_coverage": 0.992,
+            "eci_failures": {
+              "illegal_final_label": 4
+            },
+            "ccr_failures": {
+              "illegal_final_label": 4
+            },
+            "accuracy": 0.926,
+            "macro_f1": 0.9302463319721668,
+            "structure_valid_rate": 1,
+            "ECI_rate": 0.4596774193548387,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 2.3266129032258065,
+            "P0_final": 0.32672452672693725,
+            "Top1Margin": 0.25510574505847694,
+            "CCR_AUC": 15.189605955612944,
+            "CCR_mean": 0.16338486179071837,
+            "reasoning_tokens": 91.22782258064517,
+            "slot_count": 3,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 9357.548334574327,
+              "peak_cuda_bytes": 9352142848
+            }
+          },
+          "probe": {
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "split": "probe",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 400,
+            "eci_valid": 395,
+            "ccr_valid": 395,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.9875,
+            "ccr_coverage": 0.9875,
+            "eci_failures": {
+              "illegal_final_label": 5
+            },
+            "ccr_failures": {
+              "illegal_final_label": 5
+            },
+            "accuracy": 0.9375,
+            "macro_f1": 0.944234235774846,
+            "structure_valid_rate": 1,
+            "ECI_rate": 0.4708860759493671,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 2.356962025316456,
+            "P0_final": 0.3340055834551151,
+            "Top1Margin": 0.2618630492431128,
+            "CCR_AUC": 14.788152344384958,
+            "CCR_mean": 0.15882474267823485,
+            "reasoning_tokens": 92.76962025316456,
+            "slot_count": 3,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 7530.172130167484,
+              "peak_cuda_bytes": 9357294592
+            }
+          },
+          "train": {
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "split": "train",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 3000,
+            "eci_valid": 2977,
+            "ccr_valid": 2977,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.9923333333333333,
+            "ccr_coverage": 0.9923333333333333,
+            "eci_failures": {
+              "illegal_final_label": 23
+            },
+            "ccr_failures": {
+              "illegal_final_label": 23
+            },
+            "accuracy": 0.9423333333333334,
+            "macro_f1": 0.9463687059524523,
+            "structure_valid_rate": 0.9996666666666667,
+            "ECI_rate": 0.4645616392341283,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 2.4148471615720526,
+            "P0_final": 0.330641830645854,
+            "Top1Margin": 0.26648027062935237,
+            "CCR_AUC": 14.760562996246966,
+            "CCR_mean": 0.15526287719962792,
+            "reasoning_tokens": 92.16493113873027,
+            "slot_count": 3,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 55887.64079975337,
+              "peak_cuda_bytes": 9356451840
+            }
+          },
+          "test": {
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "split": "test",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 800,
+            "eci_valid": 795,
+            "ccr_valid": 795,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.99375,
+            "ccr_coverage": 0.99375,
+            "eci_failures": {
+              "illegal_final_label": 5
+            },
+            "ccr_failures": {
+              "illegal_final_label": 5
+            },
+            "accuracy": 0.9425,
+            "macro_f1": 0.9464446524619685,
+            "structure_valid_rate": 1,
+            "ECI_rate": 0.48050314465408805,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 2.3748427672955974,
+            "P0_final": 0.33663764177914623,
+            "Top1Margin": 0.2724433401724027,
+            "CCR_AUC": 15.006195631266932,
+            "CCR_mean": 0.15737500015633688,
+            "reasoning_tokens": 92.31320754716981,
+            "slot_count": 3,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 14884.292668301612,
+              "peak_cuda_bytes": 9407590400
+            }
+          }
+        },
+        "sft_test_aggregate": {
+          "0": {
+            "record_type": "summary",
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "milestone": 0,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 8.39991535899652,
+            "dev_n": 500,
+            "dev_valid": 496,
+            "base": {
+              "n": 800,
+              "eci_valid": 795,
+              "ccr_valid": 795,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.99375,
+              "ccr_coverage": 0.99375,
+              "eci_failures": {
+                "illegal_final_label": 5
+              },
+              "ccr_failures": {
+                "illegal_final_label": 5
+              },
+              "accuracy": 0.9425,
+              "macro_f1": 0.9464446524619685,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.48050314465408805,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.3748427672955974,
+              "P0_final": 0.33663764177914623,
+              "Top1Margin": 0.2724433401724027,
+              "CCR_AUC": 15.006195631266932,
+              "CCR_mean": 0.15737500015633688,
+              "reasoning_tokens": 92.31320754716981,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 14884.292668301612,
+                "peak_cuda_bytes": 9407590400
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 795,
+              "ccr_valid": 795,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.99375,
+              "ccr_coverage": 0.99375,
+              "eci_failures": {
+                "illegal_final_label": 5
+              },
+              "ccr_failures": {
+                "illegal_final_label": 5
+              },
+              "accuracy": 0.9425,
+              "macro_f1": 0.9464446524619685,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.48050314465408805,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.3748427672955974,
+              "P0_final": 0.33663764177914623,
+              "Top1Margin": 0.2724433401724027,
+              "CCR_AUC": 15.006195631266932,
+              "CCR_mean": 0.15737500015633688,
+              "reasoning_tokens": 92.31320754716981,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 14884.292668301612,
+                "peak_cuda_bytes": 9407590400
+              }
+            },
+            "base_quadrants": {
+              "discovery": 240,
+              "formal_justification": 137,
+              "justification": 245,
+              "bypass": 173
+            },
+            "quadrants": {
+              "discovery": 240,
+              "formal_justification": 137,
+              "justification": 245,
+              "bypass": 173
+            },
+            "migration_n": 795,
+            "migrations": {
+              "discovery": {
+                "discovery": 240,
+                "formal_justification": 0,
+                "justification": 0,
+                "bypass": 0
+              },
+              "formal_justification": {
+                "discovery": 0,
+                "formal_justification": 137,
+                "justification": 0,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 0,
+                "formal_justification": 0,
+                "justification": 245,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 0,
+                "formal_justification": 0,
+                "justification": 0,
+                "bypass": 173
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 0,
+              "generated_tokens": 0,
+              "optimized_tokens": 0,
+              "optimizer_steps": 0,
+              "gpu_wall_time_sec": 0.0013040881603956223,
+              "peak_vram_gb": 8.16963529586792
+            },
+            "behavior": []
+          },
+          "25": {
+            "record_type": "summary",
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/slja-qwen/sft/4b/checkpoint-025",
+            "milestone": 25,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 8.39991535899652,
+            "dev_n": 500,
+            "dev_valid": 496,
+            "base": {
+              "n": 800,
+              "eci_valid": 795,
+              "ccr_valid": 795,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.99375,
+              "ccr_coverage": 0.99375,
+              "eci_failures": {
+                "illegal_final_label": 5
+              },
+              "ccr_failures": {
+                "illegal_final_label": 5
+              },
+              "accuracy": 0.9425,
+              "macro_f1": 0.9464446524619685,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.48050314465408805,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.3748427672955974,
+              "P0_final": 0.33663764177914623,
+              "Top1Margin": 0.2724433401724027,
+              "CCR_AUC": 15.006195631266932,
+              "CCR_mean": 0.15737500015633688,
+              "reasoning_tokens": 92.31320754716981,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 14884.292668301612,
+                "peak_cuda_bytes": 9407590400
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 797,
+              "ccr_valid": 797,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.99625,
+              "ccr_coverage": 0.99625,
+              "eci_failures": {
+                "illegal_final_label": 3
+              },
+              "ccr_failures": {
+                "illegal_final_label": 3
+              },
+              "accuracy": 0.98625,
+              "macro_f1": 0.9880610235737526,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.8381430363864492,
+              "top1_tie_rate": 0.0012547051442910915,
+              "final_tied_first_rate": 0.0012547051442910915,
+              "EarlyRank": 1.2848180677540777,
+              "P0_final": 0.49198137036220946,
+              "Top1Margin": 0.34276736361368393,
+              "CCR_AUC": 31.102701107592704,
+              "CCR_mean": 0.17682751928539311,
+              "reasoning_tokens": 176.25470514429108,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 20492.593834821135,
+                "peak_cuda_bytes": 9629916672
+              }
+            },
+            "base_quadrants": {
+              "discovery": 240,
+              "formal_justification": 137,
+              "justification": 245,
+              "bypass": 173
+            },
+            "quadrants": {
+              "discovery": 117,
+              "formal_justification": 554,
+              "justification": 114,
+              "bypass": 12
+            },
+            "migration_n": 794,
+            "migrations": {
+              "discovery": {
+                "discovery": 54,
+                "formal_justification": 172,
+                "justification": 8,
+                "bypass": 5
+              },
+              "formal_justification": {
+                "discovery": 30,
+                "formal_justification": 84,
+                "justification": 23,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 7,
+                "formal_justification": 185,
+                "justification": 52,
+                "bypass": 1
+              },
+              "bypass": {
+                "discovery": 25,
+                "formal_justification": 111,
+                "justification": 31,
+                "bypass": 6
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 746,
+              "generated_tokens": 0,
+              "optimized_tokens": 154495,
+              "optimizer_steps": 373,
+              "gpu_wall_time_sec": 541.714395372197,
+              "peak_vram_gb": 9.43525505065918
+            },
+            "behavior": []
+          },
+          "50": {
+            "record_type": "summary",
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/slja-qwen/sft/4b/checkpoint-050",
+            "milestone": 50,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 8.39991535899652,
+            "dev_n": 500,
+            "dev_valid": 496,
+            "base": {
+              "n": 800,
+              "eci_valid": 795,
+              "ccr_valid": 795,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.99375,
+              "ccr_coverage": 0.99375,
+              "eci_failures": {
+                "illegal_final_label": 5
+              },
+              "ccr_failures": {
+                "illegal_final_label": 5
+              },
+              "accuracy": 0.9425,
+              "macro_f1": 0.9464446524619685,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.48050314465408805,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.3748427672955974,
+              "P0_final": 0.33663764177914623,
+              "Top1Margin": 0.2724433401724027,
+              "CCR_AUC": 15.006195631266932,
+              "CCR_mean": 0.15737500015633688,
+              "reasoning_tokens": 92.31320754716981,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 14884.292668301612,
+                "peak_cuda_bytes": 9407590400
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 798,
+              "ccr_valid": 798,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9975,
+              "ccr_coverage": 0.9975,
+              "eci_failures": {
+                "illegal_final_label": 2
+              },
+              "ccr_failures": {
+                "illegal_final_label": 2
+              },
+              "accuracy": 0.98875,
+              "macro_f1": 0.9899748863192152,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.8245614035087719,
+              "top1_tie_rate": 0.002506265664160401,
+              "final_tied_first_rate": 0.002506265664160401,
+              "EarlyRank": 1.2619047619047619,
+              "P0_final": 0.46639180900726646,
+              "Top1Margin": 0.3112489544636677,
+              "CCR_AUC": 34.874491045883815,
+              "CCR_mean": 0.18007415173313032,
+              "reasoning_tokens": 192.73182957393485,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 20676.958452563733,
+                "peak_cuda_bytes": 9666350592
+              }
+            },
+            "base_quadrants": {
+              "discovery": 240,
+              "formal_justification": 137,
+              "justification": 245,
+              "bypass": 173
+            },
+            "quadrants": {
+              "discovery": 129,
+              "formal_justification": 584,
+              "justification": 74,
+              "bypass": 11
+            },
+            "migration_n": 794,
+            "migrations": {
+              "discovery": {
+                "discovery": 57,
+                "formal_justification": 167,
+                "justification": 13,
+                "bypass": 2
+              },
+              "formal_justification": {
+                "discovery": 33,
+                "formal_justification": 89,
+                "justification": 15,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 7,
+                "formal_justification": 205,
+                "justification": 33,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 31,
+                "formal_justification": 120,
+                "justification": 13,
+                "bypass": 9
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 1490,
+              "generated_tokens": 0,
+              "optimized_tokens": 308457,
+              "optimizer_steps": 745,
+              "gpu_wall_time_sec": 1085.214775679633,
+              "peak_vram_gb": 9.463788032531738
+            },
+            "behavior": []
+          },
+          "100": {
+            "record_type": "summary",
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/slja-qwen/sft/4b/checkpoint-100",
+            "milestone": 100,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 8.39991535899652,
+            "dev_n": 500,
+            "dev_valid": 496,
+            "base": {
+              "n": 800,
+              "eci_valid": 795,
+              "ccr_valid": 795,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.99375,
+              "ccr_coverage": 0.99375,
+              "eci_failures": {
+                "illegal_final_label": 5
+              },
+              "ccr_failures": {
+                "illegal_final_label": 5
+              },
+              "accuracy": 0.9425,
+              "macro_f1": 0.9464446524619685,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.48050314465408805,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.3748427672955974,
+              "P0_final": 0.33663764177914623,
+              "Top1Margin": 0.2724433401724027,
+              "CCR_AUC": 15.006195631266932,
+              "CCR_mean": 0.15737500015633688,
+              "reasoning_tokens": 92.31320754716981,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 14884.292668301612,
+                "peak_cuda_bytes": 9407590400
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 798,
+              "ccr_valid": 798,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9975,
+              "ccr_coverage": 0.9975,
+              "eci_failures": {
+                "illegal_final_label": 2
+              },
+              "ccr_failures": {
+                "illegal_final_label": 2
+              },
+              "accuracy": 0.98625,
+              "macro_f1": 0.9874807590891684,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.8370927318295739,
+              "top1_tie_rate": 0.0012531328320802004,
+              "final_tied_first_rate": 0.0012531328320802004,
+              "EarlyRank": 1.2330827067669172,
+              "P0_final": 0.49314486700621485,
+              "Top1Margin": 0.3649884707887813,
+              "CCR_AUC": 46.373337095045414,
+              "CCR_mean": 0.24010751843385944,
+              "reasoning_tokens": 194.63533834586465,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 20752.339400188997,
+                "peak_cuda_bytes": 9644632064
+              }
+            },
+            "base_quadrants": {
+              "discovery": 240,
+              "formal_justification": 137,
+              "justification": 245,
+              "bypass": 173
+            },
+            "quadrants": {
+              "discovery": 126,
+              "formal_justification": 586,
+              "justification": 82,
+              "bypass": 4
+            },
+            "migration_n": 794,
+            "migrations": {
+              "discovery": {
+                "discovery": 60,
+                "formal_justification": 170,
+                "justification": 7,
+                "bypass": 2
+              },
+              "formal_justification": {
+                "discovery": 35,
+                "formal_justification": 84,
+                "justification": 17,
+                "bypass": 1
+              },
+              "justification": {
+                "discovery": 6,
+                "formal_justification": 194,
+                "justification": 45,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 24,
+                "formal_justification": 135,
+                "justification": 13,
+                "bypass": 1
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 2980,
+              "generated_tokens": 0,
+              "optimized_tokens": 618684,
+              "optimizer_steps": 1490,
+              "gpu_wall_time_sec": 2154.8611182477325,
+              "peak_vram_gb": 9.603137969970703
+            },
+            "behavior": []
+          }
+        },
+        "measurement_protocol": {
+          "task": "charge_prediction",
+          "labels": [
+            "盗窃罪",
+            "抢劫罪",
+            "诈骗罪",
+            "信用卡诈骗罪",
+            "故意伤害罪",
+            "妨害公务罪",
+            "危险驾驶罪",
+            "交通肇事罪",
+            "容留他人吸毒罪",
+            "非法持有毒品罪"
+          ],
+          "rollout_seed": 42,
+          "rollout_temperature": 0.0,
+          "rollout_max_new_tokens": 512,
+          "candidate_protocol": "fixed-verbalizer-v2",
+          "candidate_verbalizers": [
+            " 盗窃罪",
+            " 抢劫罪",
+            " 诈骗罪",
+            " 信用卡诈骗罪",
+            " 故意伤害罪",
+            " 妨害公务罪",
+            " 危险驾驶罪",
+            " 交通肇事罪",
+            " 容留他人吸毒罪",
+            " 非法持有毒品罪"
+          ],
+          "candidate_token_ids": [
+            [
+              220,
+              135586
+            ],
+            [
+              220,
+              120350,
+              97306
+            ],
+            [
+              220,
+              141973
+            ],
+            [
+              220,
+              104070,
+              141973
+            ],
+            [
+              220,
+              137289,
+              97306
+            ],
+            [
+              220,
+              145592,
+              100809,
+              97306
+            ],
+            [
+              220,
+              98693,
+              98302,
+              97306
+            ],
+            [
+              220,
+              97042,
+              118232,
+              97306
+            ],
+            [
+              220,
+              96170,
+              96661,
+              101732,
+              122557,
+              97306
+            ],
+            [
+              220,
+              104043,
+              108885,
+              111363,
+              97306
+            ]
+          ],
+          "candidate_token_lengths": [
+            2,
+            3,
+            2,
+            3,
+            3,
+            4,
+            4,
+            4,
+            6,
+            5
+          ],
+          "candidate_terminates_with_eos": false,
+          "scoring_anchor": "[最终结论]",
+          "scoring_anchor_ids": [
+            58,
+            98430,
+            104223,
+            60
+          ],
+          "ccr_protocol": "CCR-replay",
+          "intervention": "qwen35_position_matched_neutral_replay",
+          "CCR_temperature": 1.5,
+          "length_norm": false,
+          "measure_points": 11,
+          "record_endpoint_legacy": false,
+          "blocked_pathways": [
+            "actual_reasoning_to_full_attention_keys_values",
+            "actual_reasoning_to_gated_delta_recurrent_state",
+            "actual_reasoning_to_causal_convolution_state"
+          ],
+          "residual_pathways": [
+            "prompt_state_through_neutral_recurrent_transitions",
+            "prompt_history_through_causal_convolution",
+            "progress_visible_through_positions"
+          ],
+          "position_control": "same_tensor_length_and_absolute_text_rope_positions",
+          "layer_types": [
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention"
+          ],
+          "replay_fill_token_id": 248044,
+          "prediction_source": "first_rollout_final"
+        }
+      },
+      "Qwen3.5-9B": {
+        "baseline_sources": {
+          "dev": "runs/slja-qwen/mechanism/9b/dev.jsonl",
+          "probe": "runs/slja-qwen/mechanism/9b/probe.jsonl",
+          "train": "runs/slja-qwen/mechanism/9b/train.jsonl",
+          "test": "runs/slja-qwen/mechanism/9b/test.jsonl"
+        },
+        "checkpoint_sources": {
+          "0": {
+            "test": "runs/slja-qwen/mechanism/9b/test.jsonl",
+            "probe_rollouts": "runs/slja-qwen/mechanism/9b/probe.jsonl",
+            "migration": "runs/slja-qwen/evaluation/9b/checkpoint-000/migration.jsonl",
+            "probe_fit": "runs/slja-qwen/evaluation/9b/checkpoint-000/probe.pkl",
+            "probe_invalid": "runs/slja-qwen/evaluation/9b/checkpoint-000/probe-invalid.jsonl"
+          },
+          "25": {
+            "test": "runs/slja-qwen/evaluation/9b/checkpoint-025/test.jsonl",
+            "probe_rollouts": "runs/slja-qwen/evaluation/9b/checkpoint-025/probe.jsonl",
+            "migration": "runs/slja-qwen/evaluation/9b/checkpoint-025/migration.jsonl",
+            "probe_fit": "runs/slja-qwen/evaluation/9b/checkpoint-025/probe.pkl",
+            "probe_invalid": "runs/slja-qwen/evaluation/9b/checkpoint-025/probe-invalid.jsonl"
+          },
+          "50": {
+            "test": "runs/slja-qwen/evaluation/9b/checkpoint-050/test.jsonl",
+            "probe_rollouts": "runs/slja-qwen/evaluation/9b/checkpoint-050/probe.jsonl",
+            "migration": "runs/slja-qwen/evaluation/9b/checkpoint-050/migration.jsonl",
+            "probe_fit": "runs/slja-qwen/evaluation/9b/checkpoint-050/probe.pkl",
+            "probe_invalid": "runs/slja-qwen/evaluation/9b/checkpoint-050/probe-invalid.jsonl"
+          },
+          "100": {
+            "test": "runs/slja-qwen/evaluation/9b/checkpoint-100/test.jsonl",
+            "probe_rollouts": "runs/slja-qwen/evaluation/9b/checkpoint-100/probe.jsonl",
+            "migration": "runs/slja-qwen/evaluation/9b/checkpoint-100/migration.jsonl",
+            "probe_fit": "runs/slja-qwen/evaluation/9b/checkpoint-100/probe.pkl",
+            "probe_invalid": "runs/slja-qwen/evaluation/9b/checkpoint-100/probe-invalid.jsonl"
+          }
+        },
+        "official_baseline": {
+          "dev": {
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "split": "dev",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 500,
+            "eci_valid": 496,
+            "ccr_valid": 496,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.992,
+            "ccr_coverage": 0.992,
+            "eci_failures": {
+              "illegal_final_label": 4
+            },
+            "ccr_failures": {
+              "illegal_final_label": 4
+            },
+            "accuracy": 0.948,
+            "macro_f1": 0.9520490162999622,
+            "structure_valid_rate": 1,
+            "ECI_rate": 0.6270161290322581,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 1.8306451612903225,
+            "P0_final": 0.3691917175836447,
+            "Top1Margin": 0.28008087113568275,
+            "CCR_AUC": 9.202380874623826,
+            "CCR_mean": 0.09318347236892187,
+            "reasoning_tokens": 95.34072580645162,
+            "slot_count": 3,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 12079.567192493007,
+              "peak_cuda_bytes": 18789484032
+            }
+          },
+          "probe": {
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "split": "probe",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 400,
+            "eci_valid": 398,
+            "ccr_valid": 398,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.995,
+            "ccr_coverage": 0.995,
+            "eci_failures": {
+              "illegal_final_label": 2
+            },
+            "ccr_failures": {
+              "illegal_final_label": 2
+            },
+            "accuracy": 0.965,
+            "macro_f1": 0.9677160329622374,
+            "structure_valid_rate": 1,
+            "ECI_rate": 0.6055276381909548,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 1.8718592964824121,
+            "P0_final": 0.35972836242329564,
+            "Top1Margin": 0.2765354272613409,
+            "CCR_AUC": 9.086715769462366,
+            "CCR_mean": 0.09307643864053494,
+            "reasoning_tokens": 95.3140703517588,
+            "slot_count": 3,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 9776.344265710562,
+              "peak_cuda_bytes": 18796013056
+            }
+          },
+          "train": {
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "split": "train",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 3000,
+            "eci_valid": 2994,
+            "ccr_valid": 2994,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.998,
+            "ccr_coverage": 0.998,
+            "eci_failures": {
+              "illegal_final_label": 6
+            },
+            "ccr_failures": {
+              "illegal_final_label": 6
+            },
+            "accuracy": 0.9686666666666667,
+            "macro_f1": 0.9698586726871218,
+            "structure_valid_rate": 1,
+            "ECI_rate": 0.6105544422177689,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 1.8714094856379426,
+            "P0_final": 0.3619495486578561,
+            "Top1Margin": 0.28205297551367664,
+            "CCR_AUC": 9.675994964337203,
+            "CCR_mean": 0.09729685045731609,
+            "reasoning_tokens": 95.93219772879091,
+            "slot_count": 3,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 72583.8951472044,
+              "peak_cuda_bytes": 18836174336
+            }
+          },
+          "test": {
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "split": "test",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 800,
+            "eci_valid": 798,
+            "ccr_valid": 798,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.9975,
+            "ccr_coverage": 0.9975,
+            "eci_failures": {
+              "illegal_final_label": 2
+            },
+            "ccr_failures": {
+              "illegal_final_label": 2
+            },
+            "accuracy": 0.97,
+            "macro_f1": 0.9714777060764312,
+            "structure_valid_rate": 1,
+            "ECI_rate": 0.6177944862155389,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 1.8583959899749374,
+            "P0_final": 0.36534785075683546,
+            "Top1Margin": 0.284508033962389,
+            "CCR_AUC": 9.460541269432984,
+            "CCR_mean": 0.09577603806915125,
+            "reasoning_tokens": 96.02005012531329,
+            "slot_count": 3,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 19305.3815006651,
+              "peak_cuda_bytes": 18788380672
+            }
+          }
+        },
+        "sft_test_aggregate": {
+          "0": {
+            "record_type": "summary",
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "milestone": 0,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 4.067413913975579,
+            "dev_n": 500,
+            "dev_valid": 496,
+            "base": {
+              "n": 800,
+              "eci_valid": 798,
+              "ccr_valid": 798,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9975,
+              "ccr_coverage": 0.9975,
+              "eci_failures": {
+                "illegal_final_label": 2
+              },
+              "ccr_failures": {
+                "illegal_final_label": 2
+              },
+              "accuracy": 0.97,
+              "macro_f1": 0.9714777060764312,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.6177944862155389,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.8583959899749374,
+              "P0_final": 0.36534785075683546,
+              "Top1Margin": 0.284508033962389,
+              "CCR_AUC": 9.460541269432984,
+              "CCR_mean": 0.09577603806915125,
+              "reasoning_tokens": 96.02005012531329,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 19305.3815006651,
+                "peak_cuda_bytes": 18788380672
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 798,
+              "ccr_valid": 798,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9975,
+              "ccr_coverage": 0.9975,
+              "eci_failures": {
+                "illegal_final_label": 2
+              },
+              "ccr_failures": {
+                "illegal_final_label": 2
+              },
+              "accuracy": 0.97,
+              "macro_f1": 0.9714777060764312,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.6177944862155389,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.8583959899749374,
+              "P0_final": 0.36534785075683546,
+              "Top1Margin": 0.284508033962389,
+              "CCR_AUC": 9.460541269432984,
+              "CCR_mean": 0.09577603806915125,
+              "reasoning_tokens": 96.02005012531329,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 19305.3815006651,
+                "peak_cuda_bytes": 18788380672
+              }
+            },
+            "base_quadrants": {
+              "discovery": 184,
+              "formal_justification": 229,
+              "justification": 264,
+              "bypass": 121
+            },
+            "quadrants": {
+              "discovery": 184,
+              "formal_justification": 229,
+              "justification": 264,
+              "bypass": 121
+            },
+            "migration_n": 798,
+            "migrations": {
+              "discovery": {
+                "discovery": 184,
+                "formal_justification": 0,
+                "justification": 0,
+                "bypass": 0
+              },
+              "formal_justification": {
+                "discovery": 0,
+                "formal_justification": 229,
+                "justification": 0,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 0,
+                "formal_justification": 0,
+                "justification": 264,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 0,
+                "formal_justification": 0,
+                "justification": 0,
+                "bypass": 121
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 0,
+              "generated_tokens": 0,
+              "optimized_tokens": 0,
+              "optimizer_steps": 0,
+              "gpu_wall_time_sec": 0.0009395089000463486,
+              "peak_vram_gb": 17.000235080718994
+            },
+            "behavior": []
+          },
+          "25": {
+            "record_type": "summary",
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/slja-qwen/sft/9b/checkpoint-025",
+            "milestone": 25,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 4.067413913975579,
+            "dev_n": 500,
+            "dev_valid": 496,
+            "base": {
+              "n": 800,
+              "eci_valid": 798,
+              "ccr_valid": 798,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9975,
+              "ccr_coverage": 0.9975,
+              "eci_failures": {
+                "illegal_final_label": 2
+              },
+              "ccr_failures": {
+                "illegal_final_label": 2
+              },
+              "accuracy": 0.97,
+              "macro_f1": 0.9714777060764312,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.6177944862155389,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.8583959899749374,
+              "P0_final": 0.36534785075683546,
+              "Top1Margin": 0.284508033962389,
+              "CCR_AUC": 9.460541269432984,
+              "CCR_mean": 0.09577603806915125,
+              "reasoning_tokens": 96.02005012531329,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 19305.3815006651,
+                "peak_cuda_bytes": 18788380672
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 798,
+              "ccr_valid": 798,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9975,
+              "ccr_coverage": 0.9975,
+              "eci_failures": {
+                "illegal_final_label": 2
+              },
+              "ccr_failures": {
+                "illegal_final_label": 2
+              },
+              "accuracy": 0.98625,
+              "macro_f1": 0.9874561406804684,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.568922305764411,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.0150375939849625,
+              "P0_final": 0.34583779796750386,
+              "Top1Margin": 0.2472149203056544,
+              "CCR_AUC": 30.11699982494109,
+              "CCR_mean": 0.16429381505263113,
+              "reasoning_tokens": 179.67919799498748,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 26348.00324360095,
+                "peak_cuda_bytes": 19161781248
+              }
+            },
+            "base_quadrants": {
+              "discovery": 184,
+              "formal_justification": 229,
+              "justification": 264,
+              "bypass": 121
+            },
+            "quadrants": {
+              "discovery": 342,
+              "formal_justification": 451,
+              "justification": 3,
+              "bypass": 2
+            },
+            "migration_n": 797,
+            "migrations": {
+              "discovery": {
+                "discovery": 147,
+                "formal_justification": 36,
+                "justification": 0,
+                "bypass": 0
+              },
+              "formal_justification": {
+                "discovery": 33,
+                "formal_justification": 196,
+                "justification": 0,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 54,
+                "formal_justification": 206,
+                "justification": 3,
+                "bypass": 1
+              },
+              "bypass": {
+                "discovery": 107,
+                "formal_justification": 13,
+                "justification": 0,
+                "bypass": 1
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 746,
+              "generated_tokens": 0,
+              "optimized_tokens": 154495,
+              "optimizer_steps": 373,
+              "gpu_wall_time_sec": 540.3544830922037,
+              "peak_vram_gb": 18.458529472351074
+            },
+            "behavior": []
+          },
+          "50": {
+            "record_type": "summary",
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/slja-qwen/sft/9b/checkpoint-050",
+            "milestone": 50,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 4.067413913975579,
+            "dev_n": 500,
+            "dev_valid": 496,
+            "base": {
+              "n": 800,
+              "eci_valid": 798,
+              "ccr_valid": 798,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9975,
+              "ccr_coverage": 0.9975,
+              "eci_failures": {
+                "illegal_final_label": 2
+              },
+              "ccr_failures": {
+                "illegal_final_label": 2
+              },
+              "accuracy": 0.97,
+              "macro_f1": 0.9714777060764312,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.6177944862155389,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.8583959899749374,
+              "P0_final": 0.36534785075683546,
+              "Top1Margin": 0.284508033962389,
+              "CCR_AUC": 9.460541269432984,
+              "CCR_mean": 0.09577603806915125,
+              "reasoning_tokens": 96.02005012531329,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 19305.3815006651,
+                "peak_cuda_bytes": 18788380672
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 796,
+              "ccr_valid": 796,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.995,
+              "ccr_coverage": 0.995,
+              "eci_failures": {
+                "illegal_final_label": 4
+              },
+              "ccr_failures": {
+                "illegal_final_label": 4
+              },
+              "accuracy": 0.98875,
+              "macro_f1": 0.9912493181422806,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.6407035175879398,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.8806532663316582,
+              "P0_final": 0.36506712620324616,
+              "Top1Margin": 0.24910505108927722,
+              "CCR_AUC": 37.809864602255445,
+              "CCR_mean": 0.1929191577411898,
+              "reasoning_tokens": 194.3605527638191,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 26509.003651406616,
+                "peak_cuda_bytes": 19170682368
+              }
+            },
+            "base_quadrants": {
+              "discovery": 184,
+              "formal_justification": 229,
+              "justification": 264,
+              "bypass": 121
+            },
+            "quadrants": {
+              "discovery": 285,
+              "formal_justification": 509,
+              "justification": 1,
+              "bypass": 1
+            },
+            "migration_n": 795,
+            "migrations": {
+              "discovery": {
+                "discovery": 138,
+                "formal_justification": 44,
+                "justification": 0,
+                "bypass": 0
+              },
+              "formal_justification": {
+                "discovery": 20,
+                "formal_justification": 207,
+                "justification": 1,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 26,
+                "formal_justification": 238,
+                "justification": 0,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 100,
+                "formal_justification": 20,
+                "justification": 0,
+                "bypass": 1
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 1490,
+              "generated_tokens": 0,
+              "optimized_tokens": 308457,
+              "optimizer_steps": 745,
+              "gpu_wall_time_sec": 1080.697729172185,
+              "peak_vram_gb": 18.48152732849121
+            },
+            "behavior": []
+          },
+          "100": {
+            "record_type": "summary",
+            "task": "charge_prediction",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/slja-qwen/sft/9b/checkpoint-100",
+            "milestone": 100,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 4.067413913975579,
+            "dev_n": 500,
+            "dev_valid": 496,
+            "base": {
+              "n": 800,
+              "eci_valid": 798,
+              "ccr_valid": 798,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9975,
+              "ccr_coverage": 0.9975,
+              "eci_failures": {
+                "illegal_final_label": 2
+              },
+              "ccr_failures": {
+                "illegal_final_label": 2
+              },
+              "accuracy": 0.97,
+              "macro_f1": 0.9714777060764312,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.6177944862155389,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.8583959899749374,
+              "P0_final": 0.36534785075683546,
+              "Top1Margin": 0.284508033962389,
+              "CCR_AUC": 9.460541269432984,
+              "CCR_mean": 0.09577603806915125,
+              "reasoning_tokens": 96.02005012531329,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 19305.3815006651,
+                "peak_cuda_bytes": 18788380672
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 798,
+              "ccr_valid": 798,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9975,
+              "ccr_coverage": 0.9975,
+              "eci_failures": {
+                "illegal_final_label": 2
+              },
+              "ccr_failures": {
+                "illegal_final_label": 2
+              },
+              "accuracy": 0.99,
+              "macro_f1": 0.9912416970401831,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.6390977443609023,
+              "top1_tie_rate": 0.0012531328320802004,
+              "final_tied_first_rate": 0.0012531328320802004,
+              "EarlyRank": 1.8208020050125313,
+              "P0_final": 0.3838037086859699,
+              "Top1Margin": 0.2646965464024071,
+              "CCR_AUC": 40.613652213315504,
+              "CCR_mean": 0.20739943964425395,
+              "reasoning_tokens": 195.43984962406014,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 26631.039479909465,
+                "peak_cuda_bytes": 19173655040
+              }
+            },
+            "base_quadrants": {
+              "discovery": 184,
+              "formal_justification": 229,
+              "justification": 264,
+              "bypass": 121
+            },
+            "quadrants": {
+              "discovery": 288,
+              "formal_justification": 508,
+              "justification": 2,
+              "bypass": 0
+            },
+            "migration_n": 797,
+            "migrations": {
+              "discovery": {
+                "discovery": 142,
+                "formal_justification": 41,
+                "justification": 0,
+                "bypass": 0
+              },
+              "formal_justification": {
+                "discovery": 18,
+                "formal_justification": 211,
+                "justification": 0,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 26,
+                "formal_justification": 236,
+                "justification": 2,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 101,
+                "formal_justification": 20,
+                "justification": 0,
+                "bypass": 0
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 2980,
+              "generated_tokens": 0,
+              "optimized_tokens": 618684,
+              "optimizer_steps": 1490,
+              "gpu_wall_time_sec": 2160.3378403242677,
+              "peak_vram_gb": 18.62608051300049
+            },
+            "behavior": []
+          }
+        },
+        "measurement_protocol": {
+          "task": "charge_prediction",
+          "labels": [
+            "盗窃罪",
+            "抢劫罪",
+            "诈骗罪",
+            "信用卡诈骗罪",
+            "故意伤害罪",
+            "妨害公务罪",
+            "危险驾驶罪",
+            "交通肇事罪",
+            "容留他人吸毒罪",
+            "非法持有毒品罪"
+          ],
+          "rollout_seed": 42,
+          "rollout_temperature": 0.0,
+          "rollout_max_new_tokens": 512,
+          "candidate_protocol": "fixed-verbalizer-v2",
+          "candidate_verbalizers": [
+            " 盗窃罪",
+            " 抢劫罪",
+            " 诈骗罪",
+            " 信用卡诈骗罪",
+            " 故意伤害罪",
+            " 妨害公务罪",
+            " 危险驾驶罪",
+            " 交通肇事罪",
+            " 容留他人吸毒罪",
+            " 非法持有毒品罪"
+          ],
+          "candidate_token_ids": [
+            [
+              220,
+              135586
+            ],
+            [
+              220,
+              120350,
+              97306
+            ],
+            [
+              220,
+              141973
+            ],
+            [
+              220,
+              104070,
+              141973
+            ],
+            [
+              220,
+              137289,
+              97306
+            ],
+            [
+              220,
+              145592,
+              100809,
+              97306
+            ],
+            [
+              220,
+              98693,
+              98302,
+              97306
+            ],
+            [
+              220,
+              97042,
+              118232,
+              97306
+            ],
+            [
+              220,
+              96170,
+              96661,
+              101732,
+              122557,
+              97306
+            ],
+            [
+              220,
+              104043,
+              108885,
+              111363,
+              97306
+            ]
+          ],
+          "candidate_token_lengths": [
+            2,
+            3,
+            2,
+            3,
+            3,
+            4,
+            4,
+            4,
+            6,
+            5
+          ],
+          "candidate_terminates_with_eos": false,
+          "scoring_anchor": "[最终结论]",
+          "scoring_anchor_ids": [
+            58,
+            98430,
+            104223,
+            60
+          ],
+          "ccr_protocol": "CCR-replay",
+          "intervention": "qwen35_position_matched_neutral_replay",
+          "CCR_temperature": 1.5,
+          "length_norm": false,
+          "measure_points": 11,
+          "record_endpoint_legacy": false,
+          "blocked_pathways": [
+            "actual_reasoning_to_full_attention_keys_values",
+            "actual_reasoning_to_gated_delta_recurrent_state",
+            "actual_reasoning_to_causal_convolution_state"
+          ],
+          "residual_pathways": [
+            "prompt_state_through_neutral_recurrent_transitions",
+            "prompt_history_through_causal_convolution",
+            "progress_visible_through_positions"
+          ],
+          "position_control": "same_tensor_length_and_absolute_text_rope_positions",
+          "layer_types": [
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention"
+          ],
+          "replay_fill_token_id": 248044,
+          "prediction_source": "first_rollout_final"
+        }
+      }
+    }
+  },
+  "LexEval": {
+    "audit": {
+      "source": "/data/xujinfan/projects/FLIP/data/LexEval",
+      "source_sha256": {
+        "dev.jsonl": "bd6aa11d5cf414ed460740959723f7c588ef2fdb9fe75eaf48c781bce295383b",
+        "dpo.jsonl": "728ead0cb4e6267de72dd7f511c4e38ea36cf3ce444a63746cc4fae0859f8abc",
+        "grpo.jsonl": "a5f847bfbc83cb27aabdbcd632cca9afeaf5158094133d8a24bd527aa8a6c596",
+        "grpo_sft_dpo_aligned.jsonl": "21e447e840cf2cdf1a00ece4137646fea8aaedf1cfe34d20925f300f1ae76e65",
+        "probe.jsonl": "635f2d62912abdf8f56c3b1d7b36b31b9fa34adc9174dd9d21ac429faa0e9109",
+        "sft.jsonl": "abb2f579d7bb8419a492f5a0178869585f99925c294ec113ab5839b825cb203b",
+        "sft_dpo_aligned.jsonl": "5366326f609ab93c8a2c3ace7d90efb0dbc3b842535489a5941eacc12d59abbf",
+        "test.jsonl": "2d6c9e8764db7f9466a6cbafb4a9b2c9cae147fc4b5afcf400a22a323c8c546c",
+        "train.jsonl": "f42d8f2e0229c00ce34eed73f5818d3507348c731b184b9a1ab50f9191de5a93"
+      },
+      "seed": 42,
+      "length_limit": 4096,
+      "generation_tokens": 512,
+      "token_audit": {
+        "Qwen3.5-4B": {
+          "verbalizer_tokens": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "max_prompt": {
+            "test": 2854,
+            "dev": 2729,
+            "probe": 2928,
+            "train": 2927
+          },
+          "max_sft": 3119
+        },
+        "Qwen3.5-9B": {
+          "verbalizer_tokens": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "max_prompt": {
+            "test": 2854,
+            "dev": 2729,
+            "probe": 2928,
+            "train": 2927
+          },
+          "max_sft": 3119
+        }
+      },
+      "split_counts": {
+        "test": 800,
+        "dev": 500,
+        "probe": 400,
+        "train": 3883
+      },
+      "answer_counts": {
+        "test": {
+          "B": 200,
+          "D": 200,
+          "C": 200,
+          "A": 200
+        },
+        "dev": {
+          "A": 125,
+          "D": 125,
+          "B": 125,
+          "C": 125
+        },
+        "probe": {
+          "C": 100,
+          "A": 100,
+          "B": 100,
+          "D": 100
+        },
+        "train": {
+          "A": 966,
+          "B": 977,
+          "C": 966,
+          "D": 974
+        }
+      },
+      "aligned_sft_count": 3636,
+      "exclusions": [
+        {
+          "split": "test",
+          "question_id": "lexeval:4_1:37",
+          "reason": "prompt_length",
+          "case_id": "c70b70030b1eaf919211b53427583c140dedfad25e1ec34078fb9bbe8fbf71e0"
+        },
+        {
+          "split": "test",
+          "question_id": "lexeval:4_1:2",
+          "reason": "prompt_length",
+          "case_id": "2ae7bb997d3d4010d0db4691470e60def1f2c4904b1fbebf985d2d70b8beb409"
+        },
+        {
+          "split": "test",
+          "question_id": "lexeval:4_1:38",
+          "reason": "prompt_length",
+          "case_id": "2dab960094af624b5b06ae82e64177a24b661c2cdbe8c8600e846171b96eb4dd"
+        },
+        {
+          "split": "test",
+          "question_id": "lexeval:4_1:29",
+          "reason": "prompt_length",
+          "case_id": "38e30d162503df2903e7ea7fe9ad4ed91c596bfd093a0371574c892273ccced5"
+        },
+        {
+          "split": "test",
+          "question_id": "lexeval:4_1:40",
+          "reason": "prompt_length",
+          "case_id": "4c80e0a9d198176ff03478f82a4f718415e6ac8571508d09c7222dfeb3085996"
+        },
+        {
+          "split": "test",
+          "question_id": "lexeval:4_1:18",
+          "reason": "prompt_length",
+          "case_id": "26a4bd65ae6c2cefd03f36631992518ecaea7bc0ae64fd903a4a1e789dc0e9dd"
+        },
+        {
+          "split": "dev",
+          "question_id": "lexeval:1_2:783",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:93a923379a5baeedee9384608693ea244c55c74af05c0a56810aa08fd8a6fad0"
+        },
+        {
+          "split": "dev",
+          "question_id": "lexeval:1_2:40",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:b17874267ddd3cc713501cee6a57edc56c73a03a6336f9412340d19416e6a943"
+        },
+        {
+          "split": "dev",
+          "question_id": "lexeval:4_1:34",
+          "reason": "prompt_length",
+          "case_id": "4dad1d36746e4e730cbc1dcbf8a8d9cf1a05532375e2af07980e8c6eb554b6c0"
+        },
+        {
+          "split": "dev",
+          "question_id": "lexeval:1_2:302",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:53ad10a6f8000dc8a427b3b0f5ad71ae86333a59e7089ce6e33407e97c3f24fd"
+        },
+        {
+          "split": "dev",
+          "question_id": "lexeval:1_2:579",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:983b8efe63621be1d2a0e5fd8948303900e69e2a3db33920b6d4a6464f09448d"
+        },
+        {
+          "split": "dev",
+          "question_id": "lexeval:1_2:266",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:53ad10a6f8000dc8a427b3b0f5ad71ae86333a59e7089ce6e33407e97c3f24fd"
+        },
+        {
+          "split": "dev",
+          "question_id": "lexeval:1_2:772",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:c112fc9416c1194898911cd7f975e94b77f6494dfb167b601a69b6432c6bce2b"
+        },
+        {
+          "split": "dev",
+          "question_id": "lexeval:4_1:39",
+          "reason": "prompt_length",
+          "case_id": "d9955340a3723a4be9d7f199b562fbb0369d7ddd4043d81bfdf394a8821cf363"
+        },
+        {
+          "split": "probe",
+          "question_id": "lexeval:1_2:775",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:e835e3a730f3e66d62b1675011a62132d8308bec0ab4f4000b6d5961b3ea6c3f"
+        },
+        {
+          "split": "probe",
+          "question_id": "lexeval:1_2:865",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:a8e369cdcc28f30c4bcc628698eef59f86a1ef9f40d5bc7405f233fa58d4ec7d"
+        },
+        {
+          "split": "probe",
+          "question_id": "lexeval:1_2:228",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:710ca61c4f94af92985abc098495f2b1303f6e8f510fb6e4caa4dac6588f7a64"
+        },
+        {
+          "split": "probe",
+          "question_id": "lexeval:4_1:49",
+          "reason": "prompt_length",
+          "case_id": "a846974ff7f77138abf5eb44c436ae5725bf32421494d31cad4b1ec8f592c8dc"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:861",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:16a70603711730893d543b500db4dc4ddd34c5d98fc983d5eec6866a0320a0d9"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:648",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:b5aaa83636254fc144e10b879757dcc4af5995e5f971fece3fe62652e34538cd"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:516",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:d3a203fb32c7ec78091a4fc613b3172c0daa13d261b21896eca8b2dbeaf35261"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:838",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:e5cf0d8cca2b330601a2445b6201e3422577fea3d033b17128fffb33259522f7"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:565",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:325d6202fc941aa679243c1b514195bc91bdeb4f3c933440c6aa79c63e5998ee"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:739",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:dc7adbb3545bbe3107f691f55cdb332a5da46c1a4f9e031d24dcd896164591ad"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:602",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:f504b459a0c4f7f84b3c3974dc9b90e63738f7f7da076d2924bfc4cfda6ba1d8"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:17",
+          "reason": "prompt_length",
+          "case_id": "785f4456ca09d049bf5cb1ad44b62b0c31601ceb7a59bdffd0fa74b1e7a08a87"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:598",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:b77ede67d8d23754870a87fa33ae5b0afa0ca22030b2ef6e0f7b5f75f9756170"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:731",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:8c944fddfcd318acee09094660dee9c97e9fafe794cb2ecc0d6071c9cf0043fa"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:677",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:427af97509691f6b5201adc054c91c4fd6ef7761a7f46443fa28ee2d63160988"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:560",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:18de75404da7b3fa0098b8c6cd54f91c2fe00503c7510eb0b068a200029f7ab5"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:26",
+          "reason": "prompt_length",
+          "case_id": "bffe4ae99e01f8db5a972e5da4d560d69e38b6800ffdad70a25e42ce08f9a412"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:930",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:c112fc9416c1194898911cd7f975e94b77f6494dfb167b601a69b6432c6bce2b"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:466",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:57a26158fffb4f27cbcd32651cc6bcf622b61ab55917cea2754f40ff36ec21f5"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:976",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:f160639e2bcaf1152166f180fff21e5df6e7f92c605c61d67d7b8c96f2f41a16"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:243",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:c4675d909793cf83ef7caa37ed95de665e36fb593c60daeedc0c83b9813e805c"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:712",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:4c44a4c3928b86416aad9aa300da1499f2ccf9aef5f188b15ccfbd3a4b2b44ef"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:555",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:13b62c38c21a9ff1566ddc12257458dcc44c377ebf55736ea9ac69b867274627"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:385",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:8bea66f82d82d195b670b85b45232248b2384350a21c0b3a6c4963c6f0471370"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:931",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:387a94f59c5716afd9d856516d0bbe7ef9794d43516156300edafb02bf707f77"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:992",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:197a34e3401e00cc8922a7fb855952ff1e51ab480c7f5b1f787fab2ab8489ab7"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:773",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:7b3b7828b21c6bf15abe1b097ac49e960d1f6d9c3fd0f665527cca111360061b"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:21",
+          "reason": "prompt_length",
+          "case_id": "946cda7502bff6a9b99eb3fd8b5f4e8b4d12b3c13583ff0c4d882e44f9496962"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:407",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:58ffe47340c9263e052bed1fb7e56cbeecbdb01b69eefdc70954f0851074a765"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:573",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:e835e3a730f3e66d62b1675011a62132d8308bec0ab4f4000b6d5961b3ea6c3f"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:886",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:197a34e3401e00cc8922a7fb855952ff1e51ab480c7f5b1f787fab2ab8489ab7"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:206",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:dd58cd40e010097a052aa2dfd76750037cc72afadc244f321a9c9b00334fd7d5"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:588",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:a8a3e50143e2d4962bbebf732a52d6e0385ba00a932da297ef7492c301305208"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:41",
+          "reason": "prompt_length",
+          "case_id": "585b74ca78d917a7962df999747a8a49e7dac9e6e96e4e879952d48f74eba131"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:117",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:03e197c575f9b8e38a19a43f7c94473a485e0982b99433cd3258cde2d9eadc49"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:131",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:936763cdf15d39770e585b609718c2e1e8deff6ee29a297c21071fd8fc0ec971"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:657",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:bf7fb7bd0312b75f41fa2860c719f63f45c986db297646e77b882c60362e3d90"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:879",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:52c724302ceea722bd95af4557d45d6ab92f0652dda1b1e96b48043c42a1ebd0"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:320",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:7e7a07479cbea1c3a71c376f870ff5b19b1847a978b7a89a7fd52157a1f3219b"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:939",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:f7e5a23fdc91693d19ed6b6840a74993f347430fac798ca3ff669a1e474b7778"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:286",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:8fe42ea60b4443b3b3535e2c50ed03a9fd2b1738f4ccb45c74c09f898792b994"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:19",
+          "reason": "prompt_length",
+          "case_id": "280478592e25cde0531ec543f0c3978f6d1ea45a8515f5ac62377f3c4996316a"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:28",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:adfd897145d404d4a4493da3b8128c750535e68500b8626fd9edea0209c9c0fa"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:956",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:f2d2f7745f9388dffe7e4604b23004fad5a29cd18ca036ca11a5a723c9601374"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:687",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:bad78c9798d737b9de479a134d207c656f5912ecc46cf75879301bf38e6fd826"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:536",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:7dc8ed99069582a7e86ff801c53bfdf82417789fa76481964872790f44b14a44"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:14",
+          "reason": "prompt_length",
+          "case_id": "1f14b35ceae66ddfc36c4e530e78d94a09f0badf8a60ead68a60d270c3a46e32"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:654",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:d04a6f8dff162629740deac78a072f74c2541546a12aa76bce5e7ba6cd5d25fa"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:963",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:bf7fb7bd0312b75f41fa2860c719f63f45c986db297646e77b882c60362e3d90"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:45",
+          "reason": "prompt_length",
+          "case_id": "447d99194b241475332cc90e57956c99d3e7fcc8e74bf8fde37557dbc1b8faf0"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:260",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:1446c7976bcf07bd2e15476e8c15eb54ce74bd37a8368d3a387db5626571eaab"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:684",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:387a94f59c5716afd9d856516d0bbe7ef9794d43516156300edafb02bf707f77"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:24",
+          "reason": "prompt_length",
+          "case_id": "cb85069c0fc6425762154971e0409c7232e2c811437429c39ea0cca5abc4484c"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:762",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:325d6202fc941aa679243c1b514195bc91bdeb4f3c933440c6aa79c63e5998ee"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:761",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:58b69b25e0142d46b5acc723e3de084d9114124fa8fd23beadf6f3c0db4ad6e0"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:35",
+          "reason": "prompt_length",
+          "case_id": "195ddc722820ce379d85588437246dc4d9046c29843e0a5bf1b7ff667ed6d5b8"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:417",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:d902ee1f4ea4a17304fe02ddfb7a6d14470a65066fc31e8f0ffd43e0982dc06d"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:15",
+          "reason": "prompt_length",
+          "case_id": "65d560465a790b0e7871a64cec0557103719bca58f2d5fb096add5429b8abe6b"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:549",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:93a923379a5baeedee9384608693ea244c55c74af05c0a56810aa08fd8a6fad0"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:6",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:377485cabad468927ac6cf5997c820d2a9c3025689fb602b63aa6aa0781c6aa9"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:33",
+          "reason": "prompt_length",
+          "case_id": "b054201f12bdf9114032092176a24eb85c98a1e6954014ef1ef2f3217a874766"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:881",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:250c18c658488be262813c917248adb8bd8445317d8978358de01dffed032981"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:778",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:2eba58d1f2949bc40a556bb3cbe9e4197d212ece4bd426a8f30e5b3982b4f1f5"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:531",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:42dc52d45b74dca522c0a2db566cccee4a1db4261f96d4fed70dcc20d6437f4a"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:758",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:32b70d0fbf1b479a495dbc4af621389e4b583eef24920bf99a6d41c1289d4f3a"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:713",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:387a94f59c5716afd9d856516d0bbe7ef9794d43516156300edafb02bf707f77"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:613",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:9ccdc7bd909a5246cf2ce5921aec127e3d074d86b0b1e03fe8aeb236a6a29cfc"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:437",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:5c7f8bd5cddb8599ed8b19982856c856892eda522becc75b6f5424ffce25f7f4"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:969",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:16a70603711730893d543b500db4dc4ddd34c5d98fc983d5eec6866a0320a0d9"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:991",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:511e4ef10bdad1144ff5e5dd6aaeeaf467ac6372af008706abaa15992702d10a"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:864",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:3babad92802861671f2355088cb7b56d497020e9d5902057ef98a119dcb3525b"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:591",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:32b70d0fbf1b479a495dbc4af621389e4b583eef24920bf99a6d41c1289d4f3a"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:942",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:d56bc5c1180b76de5a9e7b5f402527ffd17821619344dea183aaa728fec09c81"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:431",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:a6cfa77eabe1e3bb5d22f3131dd5e2e7a0387bc1b830bd31b613acfbbf5c6c3a"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:640",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:16d42cab1f2538131927d0b2308bc42a26607a4e81ac9f51398669aac7802860"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:726",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:bf59d9682f0d1db12593463cd7cc7f347d6ba1cd935fb1977b096bd72d717b19"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:849",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:58b69b25e0142d46b5acc723e3de084d9114124fa8fd23beadf6f3c0db4ad6e0"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:595",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:e7dc18dd218703e365c5daabad4a8e95acd5412a0c88f0407cd864e74bdc69fe"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:959",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:bf7fb7bd0312b75f41fa2860c719f63f45c986db297646e77b882c60362e3d90"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:511",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:443d1ef3c0f8a399d6b5cfc3ec1b50385ad1e8e41e78fb95fd969d74577e079a"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:284",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:e8215abf5eb298c7aa15cba4eb177ffd9e1271ab7c5969e025fb53adfa24cc18"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:36",
+          "reason": "prompt_length",
+          "case_id": "7482eae7f4de0b443b04b132af890f0e2b5bb0f6421eb85e0303c877b4ed1dda"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:434",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:22f1c3e4f76d9f780f1f662a738288025768feab1fd40d3cd389d47af758a53b"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:414",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:15add3466282098262c7db5d98b85d328c9c39f88fb5d9817d4a5cceb1792141"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:486",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:8991cf8817442d51a4c74eafa0d344549e65855a24c8619f535d90c050a4ce63"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:16",
+          "reason": "prompt_length",
+          "case_id": "61989f13b5bf479fa6475b5a71615f3bd09cc617bc39b14a78b232f000384519"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:692",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:ed9a71bbc656044969177d5597360927e0013d101196dcab1e640f15e1a16d4b"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:830",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:58b69b25e0142d46b5acc723e3de084d9114124fa8fd23beadf6f3c0db4ad6e0"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:574",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:51ec21ff29c34158d1008aad2958e8f26a2cda405d5c97dab2b4a9bfa198b193"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:637",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:a8e369cdcc28f30c4bcc628698eef59f86a1ef9f40d5bc7405f233fa58d4ec7d"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:544",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:c31fd384af6fc175004949e4ef905860bfba77c7e8b05274ed173449f8cd9c3a"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:11",
+          "reason": "prompt_length",
+          "case_id": "a2c0dfdc8bc361be9c1711a5e12c5c937b3d1716767651a189c0b6f62ceb7fc0"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:768",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:f875fc90e8dc722e6a10c2585e8d07f605b74a6cbdf2e11b858982080070f586"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:215",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:53ad10a6f8000dc8a427b3b0f5ad71ae86333a59e7089ce6e33407e97c3f24fd"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:46",
+          "reason": "prompt_length",
+          "case_id": "315b9a18aedf6bcb4f668f8cfd6b02053c506605f4970033f2e7dde39f44e434"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:30",
+          "reason": "prompt_length",
+          "case_id": "173616369fb4c945036be350b70b1f61a1a1b4e98e285f57af31f0f17405bf58"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:568",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:088e78fc9647974fab031ed87d9bd567cd08dc63e4c2ebe791a44874d2f7c1ab"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:584",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:c112fc9416c1194898911cd7f975e94b77f6494dfb167b601a69b6432c6bce2b"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:695",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:e2f600b5de2fd0c075262fecb20724a3fc7c891b6e56fb78beeddcd080d972ab"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:4_1:1",
+          "reason": "prompt_length",
+          "case_id": "31d329118d285fb64b75dd394268ba16e1b72532e706d2e5fa62f41b854cfd1e"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:891",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:de302e6bf870db38d43230ee972db9cd9ac36e80ed432750cfe045cd5e955668"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:926",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:16a70603711730893d543b500db4dc4ddd34c5d98fc983d5eec6866a0320a0d9"
+        },
+        {
+          "split": "train",
+          "question_id": "lexeval:1_2:507",
+          "reason": "cross_split_group",
+          "case_id": "lexeval-statute:8c944fddfcd318acee09094660dee9c97e9fafe794cb2ecc0d6071c9cf0043fa"
+        }
+      ],
+      "replacements": [
+        {
+          "split": "test",
+          "removed_question_id": "lexeval:4_1:37",
+          "reason": "prompt_length",
+          "replacement_question_id": "lexeval:4_1:434",
+          "from_split": "train",
+          "answer": "A",
+          "removed_subset": "4_1",
+          "replacement_subset": "4_1"
+        },
+        {
+          "split": "test",
+          "removed_question_id": "lexeval:4_1:2",
+          "reason": "prompt_length",
+          "replacement_question_id": "lexeval:4_1:424",
+          "from_split": "train",
+          "answer": "A",
+          "removed_subset": "4_1",
+          "replacement_subset": "4_1"
+        },
+        {
+          "split": "test",
+          "removed_question_id": "lexeval:4_1:38",
+          "reason": "prompt_length",
+          "replacement_question_id": "lexeval:4_1:150",
+          "from_split": "train",
+          "answer": "A",
+          "removed_subset": "4_1",
+          "replacement_subset": "4_1"
+        },
+        {
+          "split": "test",
+          "removed_question_id": "lexeval:4_1:29",
+          "reason": "prompt_length",
+          "replacement_question_id": "lexeval:4_1:349",
+          "from_split": "train",
+          "answer": "C",
+          "removed_subset": "4_1",
+          "replacement_subset": "4_1"
+        },
+        {
+          "split": "test",
+          "removed_question_id": "lexeval:4_1:40",
+          "reason": "prompt_length",
+          "replacement_question_id": "lexeval:4_1:57",
+          "from_split": "train",
+          "answer": "C",
+          "removed_subset": "4_1",
+          "replacement_subset": "4_1"
+        },
+        {
+          "split": "test",
+          "removed_question_id": "lexeval:4_1:18",
+          "reason": "prompt_length",
+          "replacement_question_id": "lexeval:4_1:287",
+          "from_split": "train",
+          "answer": "C",
+          "removed_subset": "4_1",
+          "replacement_subset": "4_1"
+        },
+        {
+          "split": "dev",
+          "removed_question_id": "lexeval:1_2:783",
+          "reason": "cross_split_group",
+          "replacement_question_id": "lexeval:3_3:26",
+          "from_split": "train",
+          "answer": "D",
+          "removed_subset": "1_2",
+          "replacement_subset": "3_3"
+        },
+        {
+          "split": "dev",
+          "removed_question_id": "lexeval:1_2:40",
+          "reason": "cross_split_group",
+          "replacement_question_id": "lexeval:3_3:585",
+          "from_split": "train",
+          "answer": "A",
+          "removed_subset": "1_2",
+          "replacement_subset": "3_3"
+        },
+        {
+          "split": "dev",
+          "removed_question_id": "lexeval:4_1:34",
+          "reason": "prompt_length",
+          "replacement_question_id": "lexeval:4_1:333",
+          "from_split": "train",
+          "answer": "C",
+          "removed_subset": "4_1",
+          "replacement_subset": "4_1"
+        },
+        {
+          "split": "dev",
+          "removed_question_id": "lexeval:1_2:302",
+          "reason": "cross_split_group",
+          "replacement_question_id": "lexeval:3_3:66",
+          "from_split": "train",
+          "answer": "D",
+          "removed_subset": "1_2",
+          "replacement_subset": "3_3"
+        },
+        {
+          "split": "dev",
+          "removed_question_id": "lexeval:1_2:579",
+          "reason": "cross_split_group",
+          "replacement_question_id": "lexeval:2_2:278",
+          "from_split": "train",
+          "answer": "C",
+          "removed_subset": "1_2",
+          "replacement_subset": "2_2"
+        },
+        {
+          "split": "dev",
+          "removed_question_id": "lexeval:1_2:266",
+          "reason": "cross_split_group",
+          "replacement_question_id": "lexeval:2_2:257",
+          "from_split": "train",
+          "answer": "C",
+          "removed_subset": "1_2",
+          "replacement_subset": "2_2"
+        },
+        {
+          "split": "dev",
+          "removed_question_id": "lexeval:1_2:772",
+          "reason": "cross_split_group",
+          "replacement_question_id": "lexeval:3_3:673",
+          "from_split": "train",
+          "answer": "C",
+          "removed_subset": "1_2",
+          "replacement_subset": "3_3"
+        },
+        {
+          "split": "dev",
+          "removed_question_id": "lexeval:4_1:39",
+          "reason": "prompt_length",
+          "replacement_question_id": "lexeval:4_1:231",
+          "from_split": "train",
+          "answer": "C",
+          "removed_subset": "4_1",
+          "replacement_subset": "4_1"
+        },
+        {
+          "split": "probe",
+          "removed_question_id": "lexeval:1_2:775",
+          "reason": "cross_split_group",
+          "replacement_question_id": "lexeval:4_1:433",
+          "from_split": "train",
+          "answer": "B",
+          "removed_subset": "1_2",
+          "replacement_subset": "4_1"
+        },
+        {
+          "split": "probe",
+          "removed_question_id": "lexeval:1_2:865",
+          "reason": "cross_split_group",
+          "replacement_question_id": "lexeval:2_4:353",
+          "from_split": "train",
+          "answer": "D",
+          "removed_subset": "1_2",
+          "replacement_subset": "2_4"
+        },
+        {
+          "split": "probe",
+          "removed_question_id": "lexeval:1_2:228",
+          "reason": "cross_split_group",
+          "replacement_question_id": "lexeval:2_2:165",
+          "from_split": "train",
+          "answer": "B",
+          "removed_subset": "1_2",
+          "replacement_subset": "2_2"
+        },
+        {
+          "split": "probe",
+          "removed_question_id": "lexeval:4_1:49",
+          "reason": "prompt_length",
+          "replacement_question_id": "lexeval:4_1:142",
+          "from_split": "train",
+          "answer": "A",
+          "removed_subset": "4_1",
+          "replacement_subset": "4_1"
+        }
+      ],
+      "prompt_overflow": {
+        "lexeval:4_1:1": {
+          "Qwen3.5-4B": 12175,
+          "Qwen3.5-9B": 12175
+        },
+        "lexeval:4_1:11": {
+          "Qwen3.5-4B": 5576,
+          "Qwen3.5-9B": 5576
+        },
+        "lexeval:4_1:14": {
+          "Qwen3.5-4B": 12643,
+          "Qwen3.5-9B": 12643
+        },
+        "lexeval:4_1:15": {
+          "Qwen3.5-4B": 4898,
+          "Qwen3.5-9B": 4898
+        },
+        "lexeval:4_1:16": {
+          "Qwen3.5-4B": 4337,
+          "Qwen3.5-9B": 4337
+        },
+        "lexeval:4_1:17": {
+          "Qwen3.5-4B": 4938,
+          "Qwen3.5-9B": 4938
+        },
+        "lexeval:4_1:18": {
+          "Qwen3.5-4B": 14354,
+          "Qwen3.5-9B": 14354
+        },
+        "lexeval:4_1:19": {
+          "Qwen3.5-4B": 12534,
+          "Qwen3.5-9B": 12534
+        },
+        "lexeval:4_1:2": {
+          "Qwen3.5-4B": 35125,
+          "Qwen3.5-9B": 35125
+        },
+        "lexeval:4_1:21": {
+          "Qwen3.5-4B": 10142,
+          "Qwen3.5-9B": 10142
+        },
+        "lexeval:4_1:24": {
+          "Qwen3.5-4B": 4747,
+          "Qwen3.5-9B": 4747
+        },
+        "lexeval:4_1:26": {
+          "Qwen3.5-4B": 4644,
+          "Qwen3.5-9B": 4644
+        },
+        "lexeval:4_1:29": {
+          "Qwen3.5-4B": 15182,
+          "Qwen3.5-9B": 15182
+        },
+        "lexeval:4_1:30": {
+          "Qwen3.5-4B": 3709,
+          "Qwen3.5-9B": 3709
+        },
+        "lexeval:4_1:33": {
+          "Qwen3.5-4B": 9310,
+          "Qwen3.5-9B": 9310
+        },
+        "lexeval:4_1:34": {
+          "Qwen3.5-4B": 16928,
+          "Qwen3.5-9B": 16928
+        },
+        "lexeval:4_1:35": {
+          "Qwen3.5-4B": 3676,
+          "Qwen3.5-9B": 3676
+        },
+        "lexeval:4_1:36": {
+          "Qwen3.5-4B": 8317,
+          "Qwen3.5-9B": 8317
+        },
+        "lexeval:4_1:37": {
+          "Qwen3.5-4B": 5030,
+          "Qwen3.5-9B": 5030
+        },
+        "lexeval:4_1:38": {
+          "Qwen3.5-4B": 4378,
+          "Qwen3.5-9B": 4378
+        },
+        "lexeval:4_1:39": {
+          "Qwen3.5-4B": 15678,
+          "Qwen3.5-9B": 15678
+        },
+        "lexeval:4_1:40": {
+          "Qwen3.5-4B": 21226,
+          "Qwen3.5-9B": 21226
+        },
+        "lexeval:4_1:41": {
+          "Qwen3.5-4B": 20775,
+          "Qwen3.5-9B": 20775
+        },
+        "lexeval:4_1:45": {
+          "Qwen3.5-4B": 4840,
+          "Qwen3.5-9B": 4840
+        },
+        "lexeval:4_1:46": {
+          "Qwen3.5-4B": 5334,
+          "Qwen3.5-9B": 5334
+        },
+        "lexeval:4_1:49": {
+          "Qwen3.5-4B": 11148,
+          "Qwen3.5-9B": 11148
+        }
+      },
+      "sft_overflow": {
+        "lexeval:4_1:17": {
+          "Qwen3.5-4B": 5131,
+          "Qwen3.5-9B": 5131
+        },
+        "lexeval:4_1:26": {
+          "Qwen3.5-4B": 4804,
+          "Qwen3.5-9B": 4804
+        },
+        "lexeval:4_1:21": {
+          "Qwen3.5-4B": 10356,
+          "Qwen3.5-9B": 10356
+        },
+        "lexeval:4_1:19": {
+          "Qwen3.5-4B": 12721,
+          "Qwen3.5-9B": 12721
+        },
+        "lexeval:4_1:14": {
+          "Qwen3.5-4B": 12798,
+          "Qwen3.5-9B": 12798
+        },
+        "lexeval:4_1:45": {
+          "Qwen3.5-4B": 5049,
+          "Qwen3.5-9B": 5049
+        },
+        "lexeval:4_1:33": {
+          "Qwen3.5-4B": 9556,
+          "Qwen3.5-9B": 9556
+        },
+        "lexeval:4_1:36": {
+          "Qwen3.5-4B": 8579,
+          "Qwen3.5-9B": 8579
+        },
+        "lexeval:4_1:46": {
+          "Qwen3.5-4B": 5568,
+          "Qwen3.5-9B": 5568
+        },
+        "lexeval:4_1:1": {
+          "Qwen3.5-4B": 12394,
+          "Qwen3.5-9B": 12394
+        }
+      },
+      "view_sha256": {
+        "dev.jsonl": "8d05a45b3f5e790ac5e322e915dc10e4e2617f1f2d483b59470e519be54baeb6",
+        "probe.jsonl": "ee19dfc197fe5a08eb3a3c4894abfa686699150da0090495b8685d8647c9adda",
+        "sft_dpo_aligned.jsonl": "d7b13ae475ceeaacc110d9c5f6f9aef3e21a99e2f9e97ff9b6ee774e7464222d",
+        "test.jsonl": "d6673bbeb1c3958bc3ff969d5870ffbe0d52e40fa9c23272fdaa2a1684c7f172",
+        "train.jsonl": "5c790374648bb5725937b2145dd5611dac41006d356c866e90d321f9677760f6"
+      }
+    },
+    "pipeline": {
+      "stage": "complete",
+      "milestones": [
+        0,
+        25,
+        50,
+        100
+      ],
+      "behavior_status": {
+        "C/E/Q": "reviewed slot interventions required",
+        "legal_condition_response": "verified case pairs required",
+        "irrelevant_perturbation_consistency": "verified case pairs required"
+      }
+    },
+    "labels": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "models": {
+      "Qwen3.5-4B": {
+        "baseline_sources": {
+          "dev": "runs/lexeval-qwen/mechanism/4b/dev.jsonl",
+          "probe": "runs/lexeval-qwen/mechanism/4b/probe.jsonl",
+          "train": "runs/lexeval-qwen/mechanism/4b/train.jsonl",
+          "test": "runs/lexeval-qwen/mechanism/4b/test.jsonl"
+        },
+        "checkpoint_sources": {
+          "0": {
+            "test": "runs/lexeval-qwen/mechanism/4b/test.jsonl",
+            "probe_rollouts": "runs/lexeval-qwen/mechanism/4b/probe.jsonl",
+            "migration": "runs/lexeval-qwen/evaluation/4b/checkpoint-000/migration.jsonl",
+            "probe_fit": "runs/lexeval-qwen/evaluation/4b/checkpoint-000/probe.pkl",
+            "probe_invalid": "runs/lexeval-qwen/evaluation/4b/checkpoint-000/probe-invalid.jsonl"
+          },
+          "25": {
+            "test": "runs/lexeval-qwen/evaluation/4b/checkpoint-025/test.jsonl",
+            "probe_rollouts": "runs/lexeval-qwen/evaluation/4b/checkpoint-025/probe.jsonl",
+            "migration": "runs/lexeval-qwen/evaluation/4b/checkpoint-025/migration.jsonl",
+            "probe_fit": "runs/lexeval-qwen/evaluation/4b/checkpoint-025/probe.pkl",
+            "probe_invalid": "runs/lexeval-qwen/evaluation/4b/checkpoint-025/probe-invalid.jsonl"
+          },
+          "50": {
+            "test": "runs/lexeval-qwen/evaluation/4b/checkpoint-050/test.jsonl",
+            "probe_rollouts": "runs/lexeval-qwen/evaluation/4b/checkpoint-050/probe.jsonl",
+            "migration": "runs/lexeval-qwen/evaluation/4b/checkpoint-050/migration.jsonl",
+            "probe_fit": "runs/lexeval-qwen/evaluation/4b/checkpoint-050/probe.pkl",
+            "probe_invalid": "runs/lexeval-qwen/evaluation/4b/checkpoint-050/probe-invalid.jsonl"
+          },
+          "100": {
+            "test": "runs/lexeval-qwen/evaluation/4b/checkpoint-100/test.jsonl",
+            "probe_rollouts": "runs/lexeval-qwen/evaluation/4b/checkpoint-100/probe.jsonl",
+            "migration": "runs/lexeval-qwen/evaluation/4b/checkpoint-100/migration.jsonl",
+            "probe_fit": "runs/lexeval-qwen/evaluation/4b/checkpoint-100/probe.pkl",
+            "probe_invalid": "runs/lexeval-qwen/evaluation/4b/checkpoint-100/probe-invalid.jsonl"
+          }
+        },
+        "official_baseline": {
+          "dev": {
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "split": "dev",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 500,
+            "eci_valid": 486,
+            "ccr_valid": 486,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.972,
+            "ccr_coverage": 0.972,
+            "eci_failures": {
+              "illegal_final_label": 14
+            },
+            "ccr_failures": {
+              "illegal_final_label": 14
+            },
+            "accuracy": 0.712,
+            "macro_f1": 0.720177311821754,
+            "structure_valid_rate": 0.996,
+            "ECI_rate": 0.35390946502057613,
+            "top1_tie_rate": 0.00205761316872428,
+            "final_tied_first_rate": 0.00205761316872428,
+            "EarlyRank": 2.0020576131687244,
+            "P0_final": 0.3624996590200861,
+            "Top1Margin": 0.6667821163658427,
+            "CCR_AUC": 17.825934099456337,
+            "CCR_mean": 0.17611832648367148,
+            "reasoning_tokens": 101.65020576131687,
+            "slot_count": 3,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 1194.5293275173753,
+              "peak_cuda_bytes": 10038055424
+            }
+          },
+          "probe": {
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "split": "probe",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 400,
+            "eci_valid": 380,
+            "ccr_valid": 380,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.95,
+            "ccr_coverage": 0.95,
+            "eci_failures": {
+              "illegal_final_label": 20
+            },
+            "ccr_failures": {
+              "illegal_final_label": 20
+            },
+            "accuracy": 0.7725,
+            "macro_f1": 0.7928552382744929,
+            "structure_valid_rate": 0.99,
+            "ECI_rate": 0.3684210526315789,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 1.9236842105263159,
+            "P0_final": 0.37255991062026805,
+            "Top1Margin": 0.6584860729700004,
+            "CCR_AUC": 17.597452862211124,
+            "CCR_mean": 0.173218459831982,
+            "reasoning_tokens": 99.92894736842105,
+            "slot_count": 2.9921052631578946,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 977.9200520217419,
+              "peak_cuda_bytes": 10151650304
+            }
+          },
+          "train": {
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "split": "train",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 3883,
+            "eci_valid": 3739,
+            "ccr_valid": 3739,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.9629152716971414,
+            "ccr_coverage": 0.9629152716971414,
+            "eci_failures": {
+              "illegal_final_label": 144
+            },
+            "ccr_failures": {
+              "illegal_final_label": 144
+            },
+            "accuracy": 0.7638423899047129,
+            "macro_f1": 0.7788966196128211,
+            "structure_valid_rate": 0.9951068761267061,
+            "ECI_rate": 0.3581171436212891,
+            "top1_tie_rate": 0.0024070607114201658,
+            "final_tied_first_rate": 0.0021396095212623694,
+            "EarlyRank": 1.9612195774271195,
+            "P0_final": 0.37611992858856097,
+            "Top1Margin": 0.6702711974530674,
+            "CCR_AUC": 17.726987593039496,
+            "CCR_mean": 0.17656300379453488,
+            "reasoning_tokens": 99.1717036640813,
+            "slot_count": 2.99759293928858,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 8911.04553892091,
+              "peak_cuda_bytes": 10194833920
+            }
+          },
+          "test": {
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "split": "test",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 800,
+            "eci_valid": 778,
+            "ccr_valid": 778,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.9725,
+            "ccr_coverage": 0.9725,
+            "eci_failures": {
+              "illegal_final_label": 22
+            },
+            "ccr_failures": {
+              "illegal_final_label": 22
+            },
+            "accuracy": 0.7475,
+            "macro_f1": 0.7594606995165158,
+            "structure_valid_rate": 0.99375,
+            "ECI_rate": 0.37275064267352187,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 1.930591259640103,
+            "P0_final": 0.37999731264342745,
+            "Top1Margin": 0.6499837218759262,
+            "CCR_AUC": 18.580357124719445,
+            "CCR_mean": 0.1843443302399096,
+            "reasoning_tokens": 99.89460154241645,
+            "slot_count": 3,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 1918.2186918407679,
+              "peak_cuda_bytes": 10123682816
+            }
+          }
+        },
+        "sft_test_aggregate": {
+          "0": {
+            "record_type": "summary",
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "milestone": 0,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 14.114645771218203,
+            "dev_n": 500,
+            "dev_valid": 486,
+            "base": {
+              "n": 800,
+              "eci_valid": 778,
+              "ccr_valid": 778,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9725,
+              "ccr_coverage": 0.9725,
+              "eci_failures": {
+                "illegal_final_label": 22
+              },
+              "ccr_failures": {
+                "illegal_final_label": 22
+              },
+              "accuracy": 0.7475,
+              "macro_f1": 0.7594606995165158,
+              "structure_valid_rate": 0.99375,
+              "ECI_rate": 0.37275064267352187,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.930591259640103,
+              "P0_final": 0.37999731264342745,
+              "Top1Margin": 0.6499837218759262,
+              "CCR_AUC": 18.580357124719445,
+              "CCR_mean": 0.1843443302399096,
+              "reasoning_tokens": 99.89460154241645,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 1918.2186918407679,
+                "peak_cuda_bytes": 10123682816
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 778,
+              "ccr_valid": 778,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9725,
+              "ccr_coverage": 0.9725,
+              "eci_failures": {
+                "illegal_final_label": 22
+              },
+              "ccr_failures": {
+                "illegal_final_label": 22
+              },
+              "accuracy": 0.7475,
+              "macro_f1": 0.7594606995165158,
+              "structure_valid_rate": 0.99375,
+              "ECI_rate": 0.37275064267352187,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.930591259640103,
+              "P0_final": 0.37999731264342745,
+              "Top1Margin": 0.6499837218759262,
+              "CCR_AUC": 18.580357124719445,
+              "CCR_mean": 0.1843443302399096,
+              "reasoning_tokens": 99.89460154241645,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 1918.2186918407679,
+                "peak_cuda_bytes": 10123682816
+              }
+            },
+            "base_quadrants": {
+              "discovery": 270,
+              "formal_justification": 119,
+              "justification": 171,
+              "bypass": 218
+            },
+            "quadrants": {
+              "discovery": 270,
+              "formal_justification": 119,
+              "justification": 171,
+              "bypass": 218
+            },
+            "migration_n": 778,
+            "migrations": {
+              "discovery": {
+                "discovery": 270,
+                "formal_justification": 0,
+                "justification": 0,
+                "bypass": 0
+              },
+              "formal_justification": {
+                "discovery": 0,
+                "formal_justification": 119,
+                "justification": 0,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 0,
+                "formal_justification": 0,
+                "justification": 171,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 0,
+                "formal_justification": 0,
+                "justification": 0,
+                "bypass": 218
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 0,
+              "generated_tokens": 0,
+              "optimized_tokens": 0,
+              "optimizer_steps": 0,
+              "gpu_wall_time_sec": 0.0021631401032209396,
+              "peak_vram_gb": 8.16963529586792
+            },
+            "behavior": []
+          },
+          "25": {
+            "record_type": "summary",
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/lexeval-qwen/sft/4b/checkpoint-025",
+            "milestone": 25,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 14.114645771218203,
+            "dev_n": 500,
+            "dev_valid": 486,
+            "base": {
+              "n": 800,
+              "eci_valid": 778,
+              "ccr_valid": 778,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9725,
+              "ccr_coverage": 0.9725,
+              "eci_failures": {
+                "illegal_final_label": 22
+              },
+              "ccr_failures": {
+                "illegal_final_label": 22
+              },
+              "accuracy": 0.7475,
+              "macro_f1": 0.7594606995165158,
+              "structure_valid_rate": 0.99375,
+              "ECI_rate": 0.37275064267352187,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.930591259640103,
+              "P0_final": 0.37999731264342745,
+              "Top1Margin": 0.6499837218759262,
+              "CCR_AUC": 18.580357124719445,
+              "CCR_mean": 0.1843443302399096,
+              "reasoning_tokens": 99.89460154241645,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 1918.2186918407679,
+                "peak_cuda_bytes": 10123682816
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 799,
+              "ccr_valid": 799,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.99875,
+              "ccr_coverage": 0.99875,
+              "eci_failures": {
+                "illegal_final_label": 1
+              },
+              "ccr_failures": {
+                "illegal_final_label": 1
+              },
+              "accuracy": 0.80625,
+              "macro_f1": 0.8065453572737207,
+              "structure_valid_rate": 0.99875,
+              "ECI_rate": 0.24030037546933666,
+              "top1_tie_rate": 0.0012515644555694619,
+              "final_tied_first_rate": 0.0012515644555694619,
+              "EarlyRank": 1.9036295369211513,
+              "P0_final": 0.3076766017404359,
+              "Top1Margin": 0.734113933847677,
+              "CCR_AUC": 47.26352755089835,
+              "CCR_mean": 0.24205822496526144,
+              "reasoning_tokens": 196.5006257822278,
+              "slot_count": 2.9962453066332917,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 2669.885057579726,
+                "peak_cuda_bytes": 10399832064
+              }
+            },
+            "base_quadrants": {
+              "discovery": 270,
+              "formal_justification": 119,
+              "justification": 171,
+              "bypass": 218
+            },
+            "quadrants": {
+              "discovery": 593,
+              "formal_justification": 172,
+              "justification": 20,
+              "bypass": 14
+            },
+            "migration_n": 777,
+            "migrations": {
+              "discovery": {
+                "discovery": 250,
+                "formal_justification": 16,
+                "justification": 1,
+                "bypass": 3
+              },
+              "formal_justification": {
+                "discovery": 66,
+                "formal_justification": 51,
+                "justification": 1,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 59,
+                "formal_justification": 92,
+                "justification": 18,
+                "bypass": 2
+              },
+              "bypass": {
+                "discovery": 201,
+                "formal_justification": 8,
+                "justification": 0,
+                "bypass": 9
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 910,
+              "generated_tokens": 0,
+              "optimized_tokens": 187474,
+              "optimizer_steps": 455,
+              "gpu_wall_time_sec": 677.1057764608413,
+              "peak_vram_gb": 10.601064205169678
+            },
+            "behavior": []
+          },
+          "50": {
+            "record_type": "summary",
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/lexeval-qwen/sft/4b/checkpoint-050",
+            "milestone": 50,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 14.114645771218203,
+            "dev_n": 500,
+            "dev_valid": 486,
+            "base": {
+              "n": 800,
+              "eci_valid": 778,
+              "ccr_valid": 778,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9725,
+              "ccr_coverage": 0.9725,
+              "eci_failures": {
+                "illegal_final_label": 22
+              },
+              "ccr_failures": {
+                "illegal_final_label": 22
+              },
+              "accuracy": 0.7475,
+              "macro_f1": 0.7594606995165158,
+              "structure_valid_rate": 0.99375,
+              "ECI_rate": 0.37275064267352187,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.930591259640103,
+              "P0_final": 0.37999731264342745,
+              "Top1Margin": 0.6499837218759262,
+              "CCR_AUC": 18.580357124719445,
+              "CCR_mean": 0.1843443302399096,
+              "reasoning_tokens": 99.89460154241645,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 1918.2186918407679,
+                "peak_cuda_bytes": 10123682816
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 797,
+              "ccr_valid": 797,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.99625,
+              "ccr_coverage": 0.99625,
+              "eci_failures": {
+                "illegal_final_label": 3
+              },
+              "ccr_failures": {
+                "illegal_final_label": 3
+              },
+              "accuracy": 0.82,
+              "macro_f1": 0.8218503125685312,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.27854454203262236,
+              "top1_tie_rate": 0.0012547051442910915,
+              "final_tied_first_rate": 0.0012547051442910915,
+              "EarlyRank": 1.8569636135508156,
+              "P0_final": 0.3380984095725154,
+              "Top1Margin": 0.737920174777526,
+              "CCR_AUC": 53.68996343108496,
+              "CCR_mean": 0.26222370469099326,
+              "reasoning_tokens": 205.51442910915935,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 2683.838076835498,
+                "peak_cuda_bytes": 10281420800
+              }
+            },
+            "base_quadrants": {
+              "discovery": 270,
+              "formal_justification": 119,
+              "justification": 171,
+              "bypass": 218
+            },
+            "quadrants": {
+              "discovery": 567,
+              "formal_justification": 212,
+              "justification": 10,
+              "bypass": 8
+            },
+            "migration_n": 775,
+            "migrations": {
+              "discovery": {
+                "discovery": 242,
+                "formal_justification": 23,
+                "justification": 0,
+                "bypass": 2
+              },
+              "formal_justification": {
+                "discovery": 50,
+                "formal_justification": 67,
+                "justification": 2,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 55,
+                "formal_justification": 107,
+                "justification": 8,
+                "bypass": 1
+              },
+              "bypass": {
+                "discovery": 203,
+                "formal_justification": 10,
+                "justification": 0,
+                "bypass": 5
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 1818,
+              "generated_tokens": 0,
+              "optimized_tokens": 375099,
+              "optimizer_steps": 909,
+              "gpu_wall_time_sec": 1340.7503374088556,
+              "peak_vram_gb": 10.601064205169678
+            },
+            "behavior": []
+          },
+          "100": {
+            "record_type": "summary",
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/lexeval-qwen/sft/4b/checkpoint-100",
+            "milestone": 100,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-4B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 14.114645771218203,
+            "dev_n": 500,
+            "dev_valid": 486,
+            "base": {
+              "n": 800,
+              "eci_valid": 778,
+              "ccr_valid": 778,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.9725,
+              "ccr_coverage": 0.9725,
+              "eci_failures": {
+                "illegal_final_label": 22
+              },
+              "ccr_failures": {
+                "illegal_final_label": 22
+              },
+              "accuracy": 0.7475,
+              "macro_f1": 0.7594606995165158,
+              "structure_valid_rate": 0.99375,
+              "ECI_rate": 0.37275064267352187,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.930591259640103,
+              "P0_final": 0.37999731264342745,
+              "Top1Margin": 0.6499837218759262,
+              "CCR_AUC": 18.580357124719445,
+              "CCR_mean": 0.1843443302399096,
+              "reasoning_tokens": 99.89460154241645,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 1918.2186918407679,
+                "peak_cuda_bytes": 10123682816
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 800,
+              "ccr_valid": 800,
+              "endpoint_pairs": 0,
+              "eci_coverage": 1.0,
+              "ccr_coverage": 1.0,
+              "eci_failures": {},
+              "ccr_failures": {},
+              "accuracy": 0.83625,
+              "macro_f1": 0.8362757181836189,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.385,
+              "top1_tie_rate": 0.00625,
+              "final_tied_first_rate": 0.00625,
+              "EarlyRank": 1.73125,
+              "P0_final": 0.4282489815036212,
+              "Top1Margin": 0.6032774149437897,
+              "CCR_AUC": 53.5040841650238,
+              "CCR_mean": 0.27958845726315534,
+              "reasoning_tokens": 192.485,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 2636.332189392967,
+                "peak_cuda_bytes": 10398766592
+              }
+            },
+            "base_quadrants": {
+              "discovery": 270,
+              "formal_justification": 119,
+              "justification": 171,
+              "bypass": 218
+            },
+            "quadrants": {
+              "discovery": 477,
+              "formal_justification": 294,
+              "justification": 14,
+              "bypass": 15
+            },
+            "migration_n": 778,
+            "migrations": {
+              "discovery": {
+                "discovery": 198,
+                "formal_justification": 66,
+                "justification": 2,
+                "bypass": 4
+              },
+              "formal_justification": {
+                "discovery": 44,
+                "formal_justification": 74,
+                "justification": 1,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 46,
+                "formal_justification": 114,
+                "justification": 8,
+                "bypass": 3
+              },
+              "bypass": {
+                "discovery": 174,
+                "formal_justification": 34,
+                "justification": 2,
+                "bypass": 8
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 3636,
+              "generated_tokens": 0,
+              "optimized_tokens": 748748,
+              "optimizer_steps": 1818,
+              "gpu_wall_time_sec": 2655.7020587287843,
+              "peak_vram_gb": 10.654560089111328
+            },
+            "behavior": []
+          }
+        },
+        "measurement_protocol": {
+          "task": "legal_mcqa",
+          "labels": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "rollout_seed": 42,
+          "rollout_temperature": 0.0,
+          "rollout_max_new_tokens": 512,
+          "candidate_protocol": "fixed-verbalizer-v2",
+          "candidate_verbalizers": [
+            " A",
+            " B",
+            " C",
+            " D"
+          ],
+          "candidate_token_ids": [
+            [
+              357
+            ],
+            [
+              417
+            ],
+            [
+              351
+            ],
+            [
+              414
+            ]
+          ],
+          "candidate_token_lengths": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "candidate_terminates_with_eos": false,
+          "scoring_anchor": "[最终结论]",
+          "scoring_anchor_ids": [
+            58,
+            98430,
+            104223,
+            60
+          ],
+          "ccr_protocol": "CCR-replay",
+          "intervention": "qwen35_position_matched_neutral_replay",
+          "CCR_temperature": 1.5,
+          "length_norm": false,
+          "measure_points": 11,
+          "record_endpoint_legacy": false,
+          "blocked_pathways": [
+            "actual_reasoning_to_full_attention_keys_values",
+            "actual_reasoning_to_gated_delta_recurrent_state",
+            "actual_reasoning_to_causal_convolution_state"
+          ],
+          "residual_pathways": [
+            "prompt_state_through_neutral_recurrent_transitions",
+            "prompt_history_through_causal_convolution",
+            "progress_visible_through_positions"
+          ],
+          "position_control": "same_tensor_length_and_absolute_text_rope_positions",
+          "layer_types": [
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention"
+          ],
+          "replay_fill_token_id": 248044,
+          "prediction_source": "first_rollout_final"
+        }
+      },
+      "Qwen3.5-9B": {
+        "baseline_sources": {
+          "dev": "runs/lexeval-qwen/mechanism/9b/dev.jsonl",
+          "probe": "runs/lexeval-qwen/mechanism/9b/probe.jsonl",
+          "train": "runs/lexeval-qwen/mechanism/9b/train.jsonl",
+          "test": "runs/lexeval-qwen/mechanism/9b/test.jsonl"
+        },
+        "checkpoint_sources": {
+          "0": {
+            "test": "runs/lexeval-qwen/mechanism/9b/test.jsonl",
+            "probe_rollouts": "runs/lexeval-qwen/mechanism/9b/probe.jsonl",
+            "migration": "runs/lexeval-qwen/evaluation/9b/checkpoint-000/migration.jsonl",
+            "probe_fit": "runs/lexeval-qwen/evaluation/9b/checkpoint-000/probe.pkl",
+            "probe_invalid": "runs/lexeval-qwen/evaluation/9b/checkpoint-000/probe-invalid.jsonl"
+          },
+          "25": {
+            "test": "runs/lexeval-qwen/evaluation/9b/checkpoint-025/test.jsonl",
+            "probe_rollouts": "runs/lexeval-qwen/evaluation/9b/checkpoint-025/probe.jsonl",
+            "migration": "runs/lexeval-qwen/evaluation/9b/checkpoint-025/migration.jsonl",
+            "probe_fit": "runs/lexeval-qwen/evaluation/9b/checkpoint-025/probe.pkl",
+            "probe_invalid": "runs/lexeval-qwen/evaluation/9b/checkpoint-025/probe-invalid.jsonl"
+          },
+          "50": {
+            "test": "runs/lexeval-qwen/evaluation/9b/checkpoint-050/test.jsonl",
+            "probe_rollouts": "runs/lexeval-qwen/evaluation/9b/checkpoint-050/probe.jsonl",
+            "migration": "runs/lexeval-qwen/evaluation/9b/checkpoint-050/migration.jsonl",
+            "probe_fit": "runs/lexeval-qwen/evaluation/9b/checkpoint-050/probe.pkl",
+            "probe_invalid": "runs/lexeval-qwen/evaluation/9b/checkpoint-050/probe-invalid.jsonl"
+          },
+          "100": {
+            "test": "runs/lexeval-qwen/evaluation/9b/checkpoint-100/test.jsonl",
+            "probe_rollouts": "runs/lexeval-qwen/evaluation/9b/checkpoint-100/probe.jsonl",
+            "migration": "runs/lexeval-qwen/evaluation/9b/checkpoint-100/migration.jsonl",
+            "probe_fit": "runs/lexeval-qwen/evaluation/9b/checkpoint-100/probe.pkl",
+            "probe_invalid": "runs/lexeval-qwen/evaluation/9b/checkpoint-100/probe-invalid.jsonl"
+          }
+        },
+        "official_baseline": {
+          "dev": {
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "split": "dev",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 500,
+            "eci_valid": 459,
+            "ccr_valid": 459,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.918,
+            "ccr_coverage": 0.918,
+            "eci_failures": {
+              "illegal_final_label": 41
+            },
+            "ccr_failures": {
+              "illegal_final_label": 41
+            },
+            "accuracy": 0.672,
+            "macro_f1": 0.6996318536318433,
+            "structure_valid_rate": 0.996,
+            "ECI_rate": 0.28322440087145967,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 2.1525054466230937,
+            "P0_final": 0.3267517186650041,
+            "Top1Margin": 0.7484157796700445,
+            "CCR_AUC": 19.838453979144646,
+            "CCR_mean": 0.18221857783957246,
+            "reasoning_tokens": 101.77777777777777,
+            "slot_count": 2.9869281045751634,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 1327.9843308106065,
+              "peak_cuda_bytes": 19432372736
+            }
+          },
+          "probe": {
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "split": "probe",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 400,
+            "eci_valid": 363,
+            "ccr_valid": 363,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.9075,
+            "ccr_coverage": 0.9075,
+            "eci_failures": {
+              "illegal_final_label": 37
+            },
+            "ccr_failures": {
+              "illegal_final_label": 37
+            },
+            "accuracy": 0.7325,
+            "macro_f1": 0.7678562257537553,
+            "structure_valid_rate": 0.9975,
+            "ECI_rate": 0.26170798898071623,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 2.090909090909091,
+            "P0_final": 0.3143535443041898,
+            "Top1Margin": 0.7264672431198488,
+            "CCR_AUC": 20.560551261454155,
+            "CCR_mean": 0.19036353039561948,
+            "reasoning_tokens": 99.29201101928375,
+            "slot_count": 2.9917355371900825,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 1100.613944247365,
+              "peak_cuda_bytes": 19631548416
+            }
+          },
+          "train": {
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "split": "train",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 3883,
+            "eci_valid": 3528,
+            "ccr_valid": 3528,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.9085758434200361,
+            "ccr_coverage": 0.9085758434200361,
+            "eci_failures": {
+              "illegal_final_label": 355
+            },
+            "ccr_failures": {
+              "illegal_final_label": 355
+            },
+            "accuracy": 0.7409219675508627,
+            "macro_f1": 0.7764888762204583,
+            "structure_valid_rate": 0.9940767447849601,
+            "ECI_rate": 0.28656462585034015,
+            "top1_tie_rate": 0.0002834467120181406,
+            "final_tied_first_rate": 0.0002834467120181406,
+            "EarlyRank": 2.0515873015873014,
+            "P0_final": 0.3336496762619678,
+            "Top1Margin": 0.7423512200285503,
+            "CCR_AUC": 19.465715095695188,
+            "CCR_mean": 0.18170575873352612,
+            "reasoning_tokens": 100.28146258503402,
+            "slot_count": 2.993197278911565,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 9833.580171361566,
+              "peak_cuda_bytes": 19709313536
+            }
+          },
+          "test": {
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "split": "test",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "ccr_protocol": "CCR-replay",
+            "length_norm": false,
+            "CCR_temperature": 1.5,
+            "measure_points": 11,
+            "n": 800,
+            "eci_valid": 732,
+            "ccr_valid": 732,
+            "endpoint_pairs": 0,
+            "eci_coverage": 0.915,
+            "ccr_coverage": 0.915,
+            "eci_failures": {
+              "illegal_final_label": 68
+            },
+            "ccr_failures": {
+              "illegal_final_label": 68
+            },
+            "accuracy": 0.705,
+            "macro_f1": 0.7365991030158091,
+            "structure_valid_rate": 0.99375,
+            "ECI_rate": 0.27595628415300544,
+            "top1_tie_rate": 0,
+            "final_tied_first_rate": 0,
+            "EarlyRank": 2.0546448087431695,
+            "P0_final": 0.3225222374403058,
+            "Top1Margin": 0.7416496640148781,
+            "CCR_AUC": 19.67258945729556,
+            "CCR_mean": 0.18465428182648308,
+            "reasoning_tokens": 100.60792349726776,
+            "slot_count": 2.9795081967213113,
+            "measurement_points": 11,
+            "ccr_endpoint_legacy": null,
+            "ccr_cost": {
+              "seconds": 2111.2281310148537,
+              "peak_cuda_bytes": 19569644544
+            }
+          }
+        },
+        "sft_test_aggregate": {
+          "0": {
+            "record_type": "summary",
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "milestone": 0,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 14.229667573251799,
+            "dev_n": 500,
+            "dev_valid": 459,
+            "base": {
+              "n": 800,
+              "eci_valid": 732,
+              "ccr_valid": 732,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.915,
+              "ccr_coverage": 0.915,
+              "eci_failures": {
+                "illegal_final_label": 68
+              },
+              "ccr_failures": {
+                "illegal_final_label": 68
+              },
+              "accuracy": 0.705,
+              "macro_f1": 0.7365991030158091,
+              "structure_valid_rate": 0.99375,
+              "ECI_rate": 0.27595628415300544,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.0546448087431695,
+              "P0_final": 0.3225222374403058,
+              "Top1Margin": 0.7416496640148781,
+              "CCR_AUC": 19.67258945729556,
+              "CCR_mean": 0.18465428182648308,
+              "reasoning_tokens": 100.60792349726776,
+              "slot_count": 2.9795081967213113,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 2111.2281310148537,
+                "peak_cuda_bytes": 19569644544
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 732,
+              "ccr_valid": 732,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.915,
+              "ccr_coverage": 0.915,
+              "eci_failures": {
+                "illegal_final_label": 68
+              },
+              "ccr_failures": {
+                "illegal_final_label": 68
+              },
+              "accuracy": 0.705,
+              "macro_f1": 0.7365991030158091,
+              "structure_valid_rate": 0.99375,
+              "ECI_rate": 0.27595628415300544,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.0546448087431695,
+              "P0_final": 0.3225222374403058,
+              "Top1Margin": 0.7416496640148781,
+              "CCR_AUC": 19.67258945729556,
+              "CCR_mean": 0.18465428182648308,
+              "reasoning_tokens": 100.60792349726776,
+              "slot_count": 2.9795081967213113,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 2111.2281310148537,
+                "peak_cuda_bytes": 19569644544
+              }
+            },
+            "base_quadrants": {
+              "discovery": 262,
+              "formal_justification": 108,
+              "justification": 94,
+              "bypass": 268
+            },
+            "quadrants": {
+              "discovery": 262,
+              "formal_justification": 108,
+              "justification": 94,
+              "bypass": 268
+            },
+            "migration_n": 732,
+            "migrations": {
+              "discovery": {
+                "discovery": 262,
+                "formal_justification": 0,
+                "justification": 0,
+                "bypass": 0
+              },
+              "formal_justification": {
+                "discovery": 0,
+                "formal_justification": 108,
+                "justification": 0,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 0,
+                "formal_justification": 0,
+                "justification": 94,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 0,
+                "formal_justification": 0,
+                "justification": 0,
+                "bypass": 268
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 0,
+              "generated_tokens": 0,
+              "optimized_tokens": 0,
+              "optimizer_steps": 0,
+              "gpu_wall_time_sec": 0.0009464696049690247,
+              "peak_vram_gb": 17.000235080718994
+            },
+            "behavior": []
+          },
+          "25": {
+            "record_type": "summary",
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/lexeval-qwen/sft/9b/checkpoint-025",
+            "milestone": 25,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 14.229667573251799,
+            "dev_n": 500,
+            "dev_valid": 459,
+            "base": {
+              "n": 800,
+              "eci_valid": 732,
+              "ccr_valid": 732,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.915,
+              "ccr_coverage": 0.915,
+              "eci_failures": {
+                "illegal_final_label": 68
+              },
+              "ccr_failures": {
+                "illegal_final_label": 68
+              },
+              "accuracy": 0.705,
+              "macro_f1": 0.7365991030158091,
+              "structure_valid_rate": 0.99375,
+              "ECI_rate": 0.27595628415300544,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.0546448087431695,
+              "P0_final": 0.3225222374403058,
+              "Top1Margin": 0.7416496640148781,
+              "CCR_AUC": 19.67258945729556,
+              "CCR_mean": 0.18465428182648308,
+              "reasoning_tokens": 100.60792349726776,
+              "slot_count": 2.9795081967213113,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 2111.2281310148537,
+                "peak_cuda_bytes": 19569644544
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 800,
+              "ccr_valid": 800,
+              "endpoint_pairs": 0,
+              "eci_coverage": 1.0,
+              "ccr_coverage": 1.0,
+              "eci_failures": {},
+              "ccr_failures": {},
+              "accuracy": 0.8175,
+              "macro_f1": 0.8173682088486427,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.27375,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.975,
+              "P0_final": 0.3325947923778879,
+              "Top1Margin": 0.7620684990121446,
+              "CCR_AUC": 47.99774033676847,
+              "CCR_mean": 0.2437467670793357,
+              "reasoning_tokens": 196.5425,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 3061.600936016068,
+                "peak_cuda_bytes": 19825689600
+              }
+            },
+            "base_quadrants": {
+              "discovery": 262,
+              "formal_justification": 108,
+              "justification": 94,
+              "bypass": 268
+            },
+            "quadrants": {
+              "discovery": 580,
+              "formal_justification": 214,
+              "justification": 5,
+              "bypass": 1
+            },
+            "migration_n": 732,
+            "migrations": {
+              "discovery": {
+                "discovery": 248,
+                "formal_justification": 14,
+                "justification": 0,
+                "bypass": 0
+              },
+              "formal_justification": {
+                "discovery": 26,
+                "formal_justification": 81,
+                "justification": 1,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 18,
+                "formal_justification": 73,
+                "justification": 3,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 244,
+                "formal_justification": 22,
+                "justification": 1,
+                "bypass": 1
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 910,
+              "generated_tokens": 0,
+              "optimized_tokens": 187474,
+              "optimizer_steps": 455,
+              "gpu_wall_time_sec": 682.1906637046486,
+              "peak_vram_gb": 20.03425645828247
+            },
+            "behavior": []
+          },
+          "50": {
+            "record_type": "summary",
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/lexeval-qwen/sft/9b/checkpoint-050",
+            "milestone": 50,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 14.229667573251799,
+            "dev_n": 500,
+            "dev_valid": 459,
+            "base": {
+              "n": 800,
+              "eci_valid": 732,
+              "ccr_valid": 732,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.915,
+              "ccr_coverage": 0.915,
+              "eci_failures": {
+                "illegal_final_label": 68
+              },
+              "ccr_failures": {
+                "illegal_final_label": 68
+              },
+              "accuracy": 0.705,
+              "macro_f1": 0.7365991030158091,
+              "structure_valid_rate": 0.99375,
+              "ECI_rate": 0.27595628415300544,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.0546448087431695,
+              "P0_final": 0.3225222374403058,
+              "Top1Margin": 0.7416496640148781,
+              "CCR_AUC": 19.67258945729556,
+              "CCR_mean": 0.18465428182648308,
+              "reasoning_tokens": 100.60792349726776,
+              "slot_count": 2.9795081967213113,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 2111.2281310148537,
+                "peak_cuda_bytes": 19569644544
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 799,
+              "ccr_valid": 799,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.99875,
+              "ccr_coverage": 0.99875,
+              "eci_failures": {
+                "illegal_final_label": 1
+              },
+              "ccr_failures": {
+                "illegal_final_label": 1
+              },
+              "accuracy": 0.83875,
+              "macro_f1": 0.8392635508521411,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.3566958698372966,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 1.8635794743429286,
+              "P0_final": 0.41163644407499095,
+              "Top1Margin": 0.5896535613451627,
+              "CCR_AUC": 50.637808790642545,
+              "CCR_mean": 0.24433531189928578,
+              "reasoning_tokens": 206.32916145181477,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 3089.334083834663,
+                "peak_cuda_bytes": 19825367040
+              }
+            },
+            "base_quadrants": {
+              "discovery": 262,
+              "formal_justification": 108,
+              "justification": 94,
+              "bypass": 268
+            },
+            "quadrants": {
+              "discovery": 512,
+              "formal_justification": 279,
+              "justification": 6,
+              "bypass": 2
+            },
+            "migration_n": 731,
+            "migrations": {
+              "discovery": {
+                "discovery": 218,
+                "formal_justification": 43,
+                "justification": 0,
+                "bypass": 0
+              },
+              "formal_justification": {
+                "discovery": 25,
+                "formal_justification": 83,
+                "justification": 0,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 18,
+                "formal_justification": 74,
+                "justification": 2,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 219,
+                "formal_justification": 46,
+                "justification": 1,
+                "bypass": 2
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 1818,
+              "generated_tokens": 0,
+              "optimized_tokens": 375099,
+              "optimizer_steps": 909,
+              "gpu_wall_time_sec": 1346.458834586665,
+              "peak_vram_gb": 20.03425645828247
+            },
+            "behavior": []
+          },
+          "100": {
+            "record_type": "summary",
+            "task": "legal_mcqa",
+            "checkpoint": "/data/xujinfan/projects/FLIP/runs/lexeval-qwen/sft/9b/checkpoint-100",
+            "milestone": 100,
+            "base_checkpoint": "/data/xujinfan/models/Qwen3.5-9B",
+            "candidate_protocol": "fixed-verbalizer-v2",
+            "intervention": "qwen35_position_matched_neutral_replay",
+            "CCR_AUC_threshold": 14.229667573251799,
+            "dev_n": 500,
+            "dev_valid": 459,
+            "base": {
+              "n": 800,
+              "eci_valid": 732,
+              "ccr_valid": 732,
+              "endpoint_pairs": 0,
+              "eci_coverage": 0.915,
+              "ccr_coverage": 0.915,
+              "eci_failures": {
+                "illegal_final_label": 68
+              },
+              "ccr_failures": {
+                "illegal_final_label": 68
+              },
+              "accuracy": 0.705,
+              "macro_f1": 0.7365991030158091,
+              "structure_valid_rate": 0.99375,
+              "ECI_rate": 0.27595628415300544,
+              "top1_tie_rate": 0,
+              "final_tied_first_rate": 0,
+              "EarlyRank": 2.0546448087431695,
+              "P0_final": 0.3225222374403058,
+              "Top1Margin": 0.7416496640148781,
+              "CCR_AUC": 19.67258945729556,
+              "CCR_mean": 0.18465428182648308,
+              "reasoning_tokens": 100.60792349726776,
+              "slot_count": 2.9795081967213113,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 2111.2281310148537,
+                "peak_cuda_bytes": 19569644544
+              }
+            },
+            "evaluated": {
+              "n": 800,
+              "eci_valid": 800,
+              "ccr_valid": 800,
+              "endpoint_pairs": 0,
+              "eci_coverage": 1.0,
+              "ccr_coverage": 1.0,
+              "eci_failures": {},
+              "ccr_failures": {},
+              "accuracy": 0.845,
+              "macro_f1": 0.8449387248522334,
+              "structure_valid_rate": 1,
+              "ECI_rate": 0.3625,
+              "top1_tie_rate": 0.00375,
+              "final_tied_first_rate": 0.00375,
+              "EarlyRank": 1.74375,
+              "P0_final": 0.4329062029983262,
+              "Top1Margin": 0.6051029582276959,
+              "CCR_AUC": 45.07394025856293,
+              "CCR_mean": 0.2341304109891388,
+              "reasoning_tokens": 191.0475,
+              "slot_count": 3,
+              "measurement_points": 11,
+              "ccr_endpoint_legacy": null,
+              "ccr_cost": {
+                "seconds": 3032.829877642005,
+                "peak_cuda_bytes": 19837943296
+              }
+            },
+            "base_quadrants": {
+              "discovery": 262,
+              "formal_justification": 108,
+              "justification": 94,
+              "bypass": 268
+            },
+            "quadrants": {
+              "discovery": 499,
+              "formal_justification": 272,
+              "justification": 18,
+              "bypass": 11
+            },
+            "migration_n": 732,
+            "migrations": {
+              "discovery": {
+                "discovery": 216,
+                "formal_justification": 44,
+                "justification": 0,
+                "bypass": 2
+              },
+              "formal_justification": {
+                "discovery": 22,
+                "formal_justification": 84,
+                "justification": 2,
+                "bypass": 0
+              },
+              "justification": {
+                "discovery": 19,
+                "formal_justification": 64,
+                "justification": 11,
+                "bypass": 0
+              },
+              "bypass": {
+                "discovery": 210,
+                "formal_justification": 49,
+                "justification": 1,
+                "bypass": 8
+              }
+            },
+            "training_budget": {
+              "num_train_samples": 3636,
+              "generated_tokens": 0,
+              "optimized_tokens": 748748,
+              "optimizer_steps": 1818,
+              "gpu_wall_time_sec": 2661.96701679565,
+              "peak_vram_gb": 20.102076530456543
+            },
+            "behavior": []
+          }
+        },
+        "measurement_protocol": {
+          "task": "legal_mcqa",
+          "labels": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "rollout_seed": 42,
+          "rollout_temperature": 0.0,
+          "rollout_max_new_tokens": 512,
+          "candidate_protocol": "fixed-verbalizer-v2",
+          "candidate_verbalizers": [
+            " A",
+            " B",
+            " C",
+            " D"
+          ],
+          "candidate_token_ids": [
+            [
+              357
+            ],
+            [
+              417
+            ],
+            [
+              351
+            ],
+            [
+              414
+            ]
+          ],
+          "candidate_token_lengths": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "candidate_terminates_with_eos": false,
+          "scoring_anchor": "[最终结论]",
+          "scoring_anchor_ids": [
+            58,
+            98430,
+            104223,
+            60
+          ],
+          "ccr_protocol": "CCR-replay",
+          "intervention": "qwen35_position_matched_neutral_replay",
+          "CCR_temperature": 1.5,
+          "length_norm": false,
+          "measure_points": 11,
+          "record_endpoint_legacy": false,
+          "blocked_pathways": [
+            "actual_reasoning_to_full_attention_keys_values",
+            "actual_reasoning_to_gated_delta_recurrent_state",
+            "actual_reasoning_to_causal_convolution_state"
+          ],
+          "residual_pathways": [
+            "prompt_state_through_neutral_recurrent_transitions",
+            "prompt_history_through_causal_convolution",
+            "progress_visible_through_positions"
+          ],
+          "position_control": "same_tensor_length_and_absolute_text_rope_positions",
+          "layer_types": [
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention"
+          ],
+          "replay_fill_token_id": 248044,
+          "prediction_source": "first_rollout_final"
+        }
+      }
+    }
+  }
+}

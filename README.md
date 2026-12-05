@@ -2,6 +2,8 @@
 
 研究协议见 [修订研究计划](rethinking.md)，代码与计划的逐项核对见 [Phase 0 核查](reports/phase0_audit.md)。数据字段与示例见 [JSONL Schema](data/README_SCHEMA.md)。
 
+SLJA 和 LexEval 上 Qwen3.5-4B／9B 的基座 ECI/CCR、SFT 各检查点测量、线性探针及逐题数据见 [实验结果汇总](qwen35_sft_experiment_summary/README.md)。
+
 ```bash
 python -m pip install -r requirements-dev.txt
 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 python -m pytest -q
@@ -72,6 +74,22 @@ python3 scripts/run_slja_qwen.py evaluate-sft
 `measure all` 依次测量 `dev`、`probe`、`train`、`test`，每款模型在两张卡上各跑一个分片。开发集完成后，脚本保存该模型的 CCR-AUC 中位数，再开放该输出目录的 `test` 测量。相同命令可续跑。`sft both` 使用 GPU 0、1 训练 4B，GPU 2、3 训练 9B，每个模型 1,490 个优化步，覆盖同一份 2,980 题的对齐 SFT 集。`sft 4b` 或 `sft 9b` 用四卡训练一个模型，共 745 步。两类命令都占用四张卡，请依次执行。
 
 默认输入为 `runs/slja-v1/data`。产物写入 `runs/slja-qwen` 下的 `mechanism/`、`sft/` 和 `evaluation/`。测量中断可重跑原命令续接分片，训练结束后的评估中断可用同一输出目录的 `evaluate-sft` 继续。可在子命令前用 `--data`、`--output` 或 `--gpus` 指定其他路径或设备。SFT 短跑可用 `--output runs/slja-qwen-smoke sft both --steps 2`，独立保存产物。
+
+## LexEval 四选一法律问答
+
+在实验 Python 环境中生成修订视图，再从仓库根目录预览或启动四卡流程。
+
+```bash
+python -m legal_rl.prepare_lexeval --source data/LexEval --output runs/lexeval-v1/data
+bash scripts/run_lexeval_qwen.sh --dry-run run
+bash scripts/run_lexeval_qwen.sh --gpus 0,1,2,3 run
+```
+
+数据准备保留题干和原 A–D 选项顺序，转换四槽位 SFT 轨迹，并将同一法条题干的变体归为同组。按测试集、开发集、探针集、训练集的顺序保留跨集题组。两款 tokenizer 都按 4,096 Token 验证长度，基座评测预留 512 Token。按正确答案位置从合格训练题补齐缺额，得到 800 道测试题、500 道开发题、400 道探针题、3,883 道训练池题和 3,636 条对齐 SFT 轨迹。数据目录的 `audit.json` 记录源文件哈希、剔除及替换题号和长度检查结果。
+
+启动脚本复用 SLJA 的四卡流程。两款 Qwen 各用两张卡完成基座全量测量，再各进行 1,818 个 SFT 优化步。按 0%、25%、50%、100% 保存预算和检查点，并使用固定探针集和测试集完成评测。结果写入 `runs/lexeval-qwen/`。也可单独执行 `measure all`、`sft both` 或 `evaluate-sft`。
+
+LexEval 的 `run` 每 30 秒检查 `runs/slja-qwen/pipeline.json`。阶段为 `complete` 且指定的四张卡均空闲时，会自动启动 LexEval。在 tmux 中可以提前执行，省略参数也会进入同一监控流程。`--dry-run` 直接显示命令，独立子命令按原方式执行。SLJA 中断时，监控等到 SLJA 续跑完成再启动。
 
 ## SFT、DPO、GRPO
 
