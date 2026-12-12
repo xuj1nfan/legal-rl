@@ -5,6 +5,9 @@ __pycache__/
 runs/
 
 # Local research data and historical run artifacts
+/data/SLJA/*.jsonl
+/data/LexEval/*.jsonl
+/archive/local/
 /archive/legacy/MD/
 /archive/legacy/graphs/
 /archive/legacy/legal_reasoning_100/

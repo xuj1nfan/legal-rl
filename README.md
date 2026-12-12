@@ -2,7 +2,7 @@
 
 研究协议见 [修订研究计划](rethinking.md)，代码与计划的逐项核对见 [Phase 0 核查](reports/phase0_audit.md)。数据字段与示例见 [JSONL Schema](data/README_SCHEMA.md)。
 
-SLJA 和 LexEval 上 Qwen3.5-4B／9B 的基座 ECI/CCR、SFT 各检查点测量、线性探针及逐题数据见 [实验结果汇总](qwen35_sft_experiment_summary/README.md)。
+SLJA 和 LexEval 上 Qwen3.5-4B／9B 的检查点测量、线性探针及逐题指标见 [SFT](qwen35_sft_experiment_summary/README.md)、[DPO](qwen35_dpo_experiment_summary/README.md)、[GRPO](qwen35_grpo_experiment_summary/README.md) 和 [三种方法的实验覆盖](reports/qwen35_experiment_coverage.md)。局部法律槽位翻转的启动命令见 [C/E/Q 说明](docs/qwen_ceq.md)。
 
 ```bash
 python -m pip install -r requirements-dev.txt

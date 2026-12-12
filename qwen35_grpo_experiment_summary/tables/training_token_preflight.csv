@@ -1,0 +1,13 @@
+﻿dataset,model,token_scope,n,min,p95,max,max_seq_length,source_path,config_source
+SLJA,Qwen3.5-4B,prompt,2980,407,849,1025,4096,runs/qwen-grpo/slja/data/grpo.jsonl,runs/qwen-grpo/slja/grpo/4b/config.json
+SLJA,Qwen3.5-4B,rollout_budget,2980,512,512,512,4096,runs/qwen-grpo/slja/data/grpo.jsonl,runs/qwen-grpo/slja/grpo/4b/config.json
+SLJA,Qwen3.5-4B,prompt_plus_rollout_budget,2980,919,1361,1537,4096,runs/qwen-grpo/slja/data/grpo.jsonl,runs/qwen-grpo/slja/grpo/4b/config.json
+SLJA,Qwen3.5-9B,prompt,2980,407,849,1025,4096,runs/qwen-grpo/slja/data/grpo.jsonl,runs/qwen-grpo/slja/grpo/9b/config.json
+SLJA,Qwen3.5-9B,rollout_budget,2980,512,512,512,4096,runs/qwen-grpo/slja/data/grpo.jsonl,runs/qwen-grpo/slja/grpo/9b/config.json
+SLJA,Qwen3.5-9B,prompt_plus_rollout_budget,2980,919,1361,1537,4096,runs/qwen-grpo/slja/data/grpo.jsonl,runs/qwen-grpo/slja/grpo/9b/config.json
+LexEval,Qwen3.5-4B,prompt,3636,267,1115,2927,4096,runs/qwen-grpo/lexeval/data/grpo.jsonl,runs/qwen-grpo/lexeval/grpo/4b/config.json
+LexEval,Qwen3.5-4B,rollout_budget,3636,512,512,512,4096,runs/qwen-grpo/lexeval/data/grpo.jsonl,runs/qwen-grpo/lexeval/grpo/4b/config.json
+LexEval,Qwen3.5-4B,prompt_plus_rollout_budget,3636,779,1627,3439,4096,runs/qwen-grpo/lexeval/data/grpo.jsonl,runs/qwen-grpo/lexeval/grpo/4b/config.json
+LexEval,Qwen3.5-9B,prompt,3636,267,1115,2927,4096,runs/qwen-grpo/lexeval/data/grpo.jsonl,runs/qwen-grpo/lexeval/grpo/9b/config.json
+LexEval,Qwen3.5-9B,rollout_budget,3636,512,512,512,4096,runs/qwen-grpo/lexeval/data/grpo.jsonl,runs/qwen-grpo/lexeval/grpo/9b/config.json
+LexEval,Qwen3.5-9B,prompt_plus_rollout_budget,3636,779,1627,3439,4096,runs/qwen-grpo/lexeval/data/grpo.jsonl,runs/qwen-grpo/lexeval/grpo/9b/config.json

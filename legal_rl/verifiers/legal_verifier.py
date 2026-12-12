@@ -37,5 +37,5 @@ class LegalVerifier:
     def __call__(self, completion, row):
         _, prediction = parse(completion, row['labels'])
         return Verification(prediction=prediction, legal=prediction is not None,
-                            format_reward=float(canonical_format(completion)),
+                            format_reward=float(prediction is not None and canonical_format(completion)),
                             correctness_reward=float(prediction is not None and prediction == row['answer']))

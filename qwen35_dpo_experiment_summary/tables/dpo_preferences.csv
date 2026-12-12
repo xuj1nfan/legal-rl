@@ -1,0 +1,12 @@
+﻿dataset,negative_type,negative_source,n,share,source_path
+SLJA,anti_relay,conclusion_replacement,894,0.3,runs/qwen-dpo/slja/data/dpo.jsonl
+SLJA,hard,historical_blind,5,0.0016778523489932886,runs/qwen-dpo/slja/data/dpo.jsonl
+SLJA,hard,targeted_repair,160,0.053691275167785234,runs/qwen-dpo/slja/data/dpo.jsonl
+SLJA,hard,targeted_synthesis,1027,0.3446308724832215,runs/qwen-dpo/slja/data/dpo.jsonl
+SLJA,shortcut,exception_shortcut,894,0.3,runs/qwen-dpo/slja/data/dpo.jsonl
+LexEval,anti_relay,conclusion_replacement,1087,0.29895489548954896,runs/qwen-dpo/lexeval/data/dpo.jsonl
+LexEval,hard,historical_blind,46,0.012651265126512651,runs/qwen-dpo/lexeval/data/dpo.jsonl
+LexEval,hard,sampled_blind,6,0.0016501650165016502,runs/qwen-dpo/lexeval/data/dpo.jsonl
+LexEval,hard,targeted_repair,196,0.0539053905390539,runs/qwen-dpo/lexeval/data/dpo.jsonl
+LexEval,hard,targeted_synthesis,1214,0.3338833883388339,runs/qwen-dpo/lexeval/data/dpo.jsonl
+LexEval,shortcut,exception_shortcut,1087,0.29895489548954896,runs/qwen-dpo/lexeval/data/dpo.jsonl

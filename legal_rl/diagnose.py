@@ -69,6 +69,27 @@ def endpoint_logits(model, tok, p, completion):
     return full, blocked
 
 
+def layer_selection_split(y, groups, task, seed=42, validation_fraction=0.25):
+    # Only outer-training rows enter the group-disjoint class coverage search.
+    split = GroupShuffleSplit(n_splits=128, test_size=validation_fraction, random_state=seed)
+    best = None
+    try:
+        for train, valid in split.split(y, y, groups):
+            train_classes = set(y[train])
+            valid_classes = set(y[valid])
+            if len(train_classes) < 2 or len(valid) == 0:
+                continue
+            score = (len(train_classes & valid_classes), len(train_classes), len(valid_classes))
+            if best is None or score > best[0]:
+                best = score, train, valid
+    except ValueError as error:
+        raise ValueError(f'{task}: unable to create group-disjoint layer split: {error}') from error
+    if best is None:
+        raise ValueError(f'{task}: layer training split needs at least two observed classes and a nonempty validation split')
+    _, train, valid = best
+    return train, valid
+
+
 def fit_probes(rows, vectors, seed=42, validation_fraction=0.25, prior_rows=None):
     if not rows: raise ValueError('No valid probe trajectories')
     rows = with_case_ids(rows)
@@ -79,21 +100,7 @@ def fit_probes(rows, vectors, seed=42, validation_fraction=0.25, prior_rows=None
         if any(rows[i]['labels'] != labels for i in indices): raise ValueError(f'{task}: inconsistent label schema')
         y = np.array([rows[i]['prediction'] for i in indices])
         groups = [question_id(rows[i]) for i in indices]
-        # Select a deterministic group-disjoint split maximizing class coverage;
-        # only outer-training rows enter this search or layer selection.
-        split = GroupShuffleSplit(n_splits=128, test_size=validation_fraction, random_state=seed)
-        best = None
-        try:
-            for train_candidate, valid_candidate in split.split(indices, y, groups):
-                train_classes = set(y[train_candidate]); valid_classes = set(y[valid_candidate])
-                if len(train_classes) < 2 or len(valid_candidate) == 0: continue
-                score = (len(train_classes & valid_classes), len(train_classes), len(valid_classes))
-                if best is None or score > best[0]: best = (score, train_candidate, valid_candidate)
-        except ValueError as error:
-            raise ValueError(f'{task}: unable to create group-disjoint layer split: {error}') from error
-        if best is None:
-            raise ValueError(f'{task}: layer training split needs at least two observed classes and a nonempty validation split')
-        _, train, valid = best
+        train, valid = layer_selection_split(y, groups, task, seed, validation_fraction)
         features = {node: np.stack([vectors[i][node] for i in indices]) for node in NODES}
         accuracies = []
         for layer in range(features[NODES[-1]].shape[1]):

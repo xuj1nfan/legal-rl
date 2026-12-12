@@ -88,7 +88,9 @@ def token_scores(model, batch, supports_slice, temperature=1.0):
 
 
 def group_advantages(rewards):
-    return (rewards - rewards.mean()) / (rewards.std(unbiased=False) + 1e-6)
+    # Equal rewards become exact zeros before the reductions.
+    shifted = rewards - rewards[0]
+    return (shifted - shifted.mean()) / (shifted.std(unbiased=False) + 1e-6)
 
 
 def training_order(size, weights, seed):

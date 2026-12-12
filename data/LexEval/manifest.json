@@ -1,0 +1,181 @@
+{
+  "dataset": "lexeval",
+  "status": "ready",
+  "task_type": "legal_mcqa",
+  "seed": 42,
+  "labels": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "requested_counts": {
+    "train": 4000,
+    "probe": 400,
+    "dev": 500,
+    "test": 800
+  },
+  "uniform_baseline": 0.25,
+  "source_filter_counts": {
+    "source_rows": 14150,
+    "not_single_abcd_gold": 5524,
+    "bad_choices_or_stem": 557
+  },
+  "source_counts": {
+    "1_1": 214,
+    "1_2": 1000,
+    "1_3": 65,
+    "2_1": 460,
+    "2_2": 258,
+    "2_3": 97,
+    "2_4": 495,
+    "2_5": 500,
+    "3_1": 799,
+    "3_2": 981,
+    "3_3": 998,
+    "3_4": 263,
+    "3_5": 397,
+    "4_1": 500,
+    "4_2": 84,
+    "6_1": 250,
+    "6_2": 425,
+    "6_3": 283
+  },
+  "available_after_near_dedup": {
+    "A": 1784,
+    "B": 1752,
+    "C": 1767,
+    "D": 1842
+  },
+  "shortages": {},
+  "simhash": {
+    "bits": 64,
+    "char_ngram": 4,
+    "max_hamming_distance": 9
+  },
+  "splits": {
+    "train": {
+      "total": 4000,
+      "labels": {
+        "A": 1000,
+        "B": 1000,
+        "C": 1000,
+        "D": 1000
+      },
+      "sources": {
+        "1_3.json": 30,
+        "6_2.json": 211,
+        "2_1.json": 255,
+        "3_5.json": 247,
+        "3_1.json": 281,
+        "1_2.json": 517,
+        "2_4.json": 266,
+        "6_3.json": 143,
+        "2_2.json": 180,
+        "3_3.json": 401,
+        "3_2.json": 512,
+        "4_1.json": 147,
+        "2_5.json": 263,
+        "6_1.json": 142,
+        "3_4.json": 182,
+        "2_3.json": 65,
+        "1_1.json": 112,
+        "4_2.json": 46
+      }
+    },
+    "probe": {
+      "total": 400,
+      "labels": {
+        "C": 100,
+        "A": 100,
+        "B": 100,
+        "D": 100
+      },
+      "sources": {
+        "2_2.json": 18,
+        "1_2.json": 55,
+        "3_4.json": 14,
+        "3_2.json": 60,
+        "3_1.json": 26,
+        "3_3.json": 42,
+        "6_2.json": 16,
+        "3_5.json": 27,
+        "2_3.json": 5,
+        "2_5.json": 30,
+        "4_1.json": 15,
+        "4_2.json": 7,
+        "2_4.json": 21,
+        "2_1.json": 30,
+        "6_3.json": 13,
+        "6_1.json": 6,
+        "1_1.json": 12,
+        "1_3.json": 3
+      }
+    },
+    "dev": {
+      "total": 500,
+      "labels": {
+        "A": 125,
+        "D": 125,
+        "B": 125,
+        "C": 125
+      },
+      "sources": {
+        "1_2.json": 61,
+        "2_1.json": 29,
+        "3_2.json": 63,
+        "2_5.json": 25,
+        "6_1.json": 14,
+        "3_3.json": 60,
+        "3_4.json": 24,
+        "6_2.json": 25,
+        "6_3.json": 16,
+        "3_1.json": 35,
+        "2_4.json": 28,
+        "2_3.json": 13,
+        "3_5.json": 49,
+        "1_1.json": 8,
+        "2_2.json": 25,
+        "1_3.json": 3,
+        "4_2.json": 4,
+        "4_1.json": 18
+      }
+    },
+    "test": {
+      "total": 800,
+      "labels": {
+        "B": 200,
+        "D": 200,
+        "C": 200,
+        "A": 200
+      },
+      "sources": {
+        "3_2.json": 91,
+        "6_2.json": 54,
+        "2_4.json": 48,
+        "1_2.json": 96,
+        "3_5.json": 57,
+        "6_3.json": 29,
+        "2_1.json": 55,
+        "2_2.json": 34,
+        "3_3.json": 88,
+        "2_3.json": 11,
+        "6_1.json": 26,
+        "3_4.json": 41,
+        "3_1.json": 48,
+        "1_1.json": 22,
+        "2_5.json": 49,
+        "1_3.json": 10,
+        "4_2.json": 3,
+        "4_1.json": 38
+      }
+    }
+  },
+  "artifact_sha256": {
+    "grpo.jsonl": "a5f847bfbc83cb27aabdbcd632cca9afeaf5158094133d8a24bd527aa8a6c596",
+    "train.jsonl": "f42d8f2e0229c00ce34eed73f5818d3507348c731b184b9a1ab50f9191de5a93",
+    "probe.jsonl": "635f2d62912abdf8f56c3b1d7b36b31b9fa34adc9174dd9d21ac429faa0e9109",
+    "dev.jsonl": "bd6aa11d5cf414ed460740959723f7c588ef2fdb9fe75eaf48c781bce295383b",
+    "test.jsonl": "2d6c9e8764db7f9466a6cbafb4a9b2c9cae147fc4b5afcf400a22a323c8c546c"
+  }
+}
