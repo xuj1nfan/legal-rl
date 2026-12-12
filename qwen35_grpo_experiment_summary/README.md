@@ -1,5 +1,7 @@
 # SLJA 与 LexEval 的 Qwen3.5-4B／9B GRPO 数据汇总
 
+[C/E/Q 正式探测结果](CEQ.md)
+
 两套 GRPO 流程均已完成。SLJA 于北京时间 2026 年 12 月 9 日 06:02 完成，LexEval 于 12 月 11 日 14:43 完成。本目录收录四次训练、16 组测试集检查点结果和 16 组共用基座划分测量。0% 复用基座，25%、50%、100% 在各自检查点重测。原始运行产物位于 `runs/qwen-grpo/`。
 
 [SFT 汇总](../qwen35_sft_experiment_summary/README.md) · [DPO 汇总](../qwen35_dpo_experiment_summary/README.md) · [来源索引](sources.csv)

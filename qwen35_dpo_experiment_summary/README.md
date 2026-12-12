@@ -1,5 +1,7 @@
 # SLJA 与 LexEval 的 Qwen3.5-4B／9B DPO 数据汇总
 
+[C/E/Q 正式探测结果](CEQ.md)
+
 两套正式 DPO 流程均已完成。SLJA 于 2026-12-06 03:55 UTC 完成，LexEval 于 14:47 UTC 完成。本目录收录 4 次正式 DPO 训练、16 组检查点测试集结果，以及与 SFT 共用的 16 组基座划分测量。0% 复用基座，实际重测的是 25%、50%、100%。原始产物位于 `runs/qwen-dpo/`。
 
 [对应的 SFT 汇总](../qwen35_sft_experiment_summary/README.md) · [直接对照 CSV](tables/sft_dpo_test_comparison.csv) · [来源索引](sources.csv)

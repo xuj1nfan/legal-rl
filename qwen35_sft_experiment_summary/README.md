@@ -1,5 +1,7 @@
 # SLJA 与 LexEval 的 Qwen3.5-4B／9B ECI、CCR 与 SFT 数据汇总
 
+[C/E/Q 正式探测结果](CEQ.md)
+
 本目录汇总仓库中已有的实验产物。题述 SJLA 对应仓库的 SLJA，模型标识为 Qwen3.5-4B 和 Qwen3.5-9B。两套正式流程的 pipeline.json 均为 complete。覆盖 **16 组基座划分测量、16 组 SFT 测试集里程碑、16 次线性探针拟合、4 次完整 SFT**。SFT 的 0% 行复用对应基座的已测轨迹。原始产物路径为实验机器上的 `runs/slja-qwen/` 和 `runs/lexeval-qwen/`。
 
 ## 数据集与评测配置
