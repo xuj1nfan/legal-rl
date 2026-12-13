@@ -1,0 +1,33 @@
+{
+  "snapshot_time": "2026-12-13T19:50:52+08:00",
+  "paired_behavior_status": "running",
+  "codex_review_model": "gpt-6.1-terra",
+  "codex_reasoning_effort": "low",
+  "bootstrap_samples": 5000,
+  "measurement_groups": 40,
+  "measurement_records": 32000,
+  "p0_valid": 32000,
+  "slot_boundary_valid": 29403,
+  "isolation_checks": 16,
+  "isolation_passed": 16,
+  "calibration": {
+    "tau_flip": 0.37796946824434324,
+    "submitted": 128,
+    "valid": 37,
+    "rule": "max(1e-6, median(abs(signed_delta)))",
+    "candidate_temperature": 1.5
+  },
+  "legacy_ceq_submitted": 1628,
+  "legacy_ceq_previous_valid_arms": 1532,
+  "legacy_ceq_rescored_valid": 1029,
+  "table_sha256": {
+    "tables/ceq_rescored.csv": "c30f748f0b9708629a2f06219c8c3babf12d3e0e01226e53e2e2c359031bb536",
+    "tables/common_cohort.csv": "c112c53b60287731c971ece2a68f3d371bb53fd8f327ba14ad495ee3d3f7c6cf",
+    "tables/isolation_checks.csv": "b2347b1b9f4003adcc58221218338dba0ac94eb265d2f0ff55044c51c7c6f2d2",
+    "tables/metrics.csv": "af4c374ea328fe51430296a655dce1d9847a40f3f5f1d470685a554c7f890ca6",
+    "tables/paired_statistics.csv": "2d9193670f1681efe54c9ab5b6b9d5af67dc5f74a7300eac050cf7e45a6f9bdc",
+    "tables/quadrant_migrations.csv": "f36928cc39f391d000cb8c1c1ba0929db517e49819be8db0fd564fab738cc855",
+    "tables/slot_readouts.csv": "7ce4e95033f8e28b4300372316fbfd793768050af23bed0dc3b88ec62deae94d",
+    "tables/training_budgets.csv": "fb52fb40ad615d3b5c0e17283a470402ea06e7a5306b460d9c64c233e557d91f"
+  }
+}
