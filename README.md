@@ -4,7 +4,7 @@
 
 SLJA 和 LexEval 上 Qwen3.5-4B／9B 的检查点测量、线性探针及逐题指标见 [SFT](qwen35_sft_experiment_summary/README.md)、[DPO](qwen35_dpo_experiment_summary/README.md)、[GRPO](qwen35_grpo_experiment_summary/README.md) 和 [三种方法的实验覆盖](reports/qwen35_experiment_coverage.md)。局部法律槽位翻转的启动命令见 [C/E/Q 说明](docs/qwen_ceq.md)。
 
-[第 3 节补测结果](qwen35_section3_supplement_summary/README.md)汇总早期读出、CCR 槽位测量、象限迁移和 C/E/Q 重打分。
+[第 3 节正文](section3.md)采用 [最终数据清单](FINAL_DATA_INVENTORY.md) 中的冻结产物。[离线统计汇总](qwen35_section3_supplement_summary/FINAL_OFFLINE_RESULTS.md)列出准确率分解、CCR 槽位方向、终点对照和 C/E/Q。[DPO 诊断](qwen35_section3_supplement_summary/DPO_DIAGNOSIS.md)汇总解析异常与 CCR 覆盖差异。
 
 ```bash
 python -m pip install -r requirements-dev.txt

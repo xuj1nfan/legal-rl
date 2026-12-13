@@ -1,0 +1,6 @@
+example,dataset,model_size,method,milestone,label,archive_line,markers,markers_total,final_line_shape,gold,generated_tokens,template,repeated_span,has_ccr,has_slot
+1,lexeval,4b,dpo,100,可恢复的句首选项,577,[事实要素] [规范匹配] [例外/抗辩审查] [最终结论],4,C〈后接分隔符或解释〉,C,167,valid_template,False,False,False
+2,lexeval,4b,dpo,100,无结论标记且触顶,59,[事实要素] [规范匹配],2,〈无可识别结论标记〉,A,512,missing_marker,True,False,False
+3,lexeval,4b,dpo,100,有结论标记但无可恢复选项,679,[事实要素] [规范匹配] [例外/抗辩审查] [最终结论],4,〈首行不是可恢复的候选选项〉,B,97,valid_template,False,False,False
+4,slja,9b,dpo,100,答案可解析但槽位复读,582,[事实要素] [规范匹配] [例外/抗辩审查] [最终结论] [最终结论] [事实要素] [规范匹配] [例外/抗辩审查] … [最终结论] [最终结论],13,盗窃罪,盗窃罪,512,repeated_marker,True,True,False
+5,lexeval,9b,dpo,100,结论标记后空白,446,[事实要素] [规范匹配] [最终结论],3,〈空〉,D,512,missing_marker,True,False,False

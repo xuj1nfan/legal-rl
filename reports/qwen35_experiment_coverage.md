@@ -8,7 +8,7 @@
 | 锁定探针集 | 三种方法现各有 16 组。DPO 复用四组共用基座和两组已核验的 4B 最终检查点，GRPO 复用四组共用基座。其余 22 组已用原检查点和同一批 400 道题补跑生成与线性探针。 |
 | Token 长度 | SFT 有历史 SLJA 预检。为 DPO 和 GRPO 补表时，对两个数据集按各方法实际训练输入及配置重新分词，统计最小值、P95 和最大值。 |
 | 先导与短跑 | SFT 汇总另含早期基座测量、短程 SFT 和检查点重载记录。正式训练和检查点评估已覆盖三方法流程。 |
-| 行为实验 | 三种方法的 C/E/Q、决定性法律条件响应和无关扰动一致性均待测。现有产物的行为结果数为零，正式评测需要经复核的槽位干预与法律配对样本。 |
+| 行为实验 | 局部 C/E/Q 已完成历史测量和新口径重打分，共 1,029 条有效记录。跨检查点同题结果在 33 个有效配对处收口。输入层 3.4.1 留作后续研究。 [最终离线汇总](../qwen35_section3_supplement_summary/FINAL_OFFLINE_RESULTS.md) |
 
 [SFT 汇总](../qwen35_sft_experiment_summary/README.md) · [DPO 汇总](../qwen35_dpo_experiment_summary/README.md) · [GRPO 汇总](../qwen35_grpo_experiment_summary/README.md) · [三方法测试集同题对照](../qwen35_grpo_experiment_summary/tables/sft_dpo_grpo_test_comparison.csv)
 
