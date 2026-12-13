@@ -1,6 +1,6 @@
 {
-  "snapshot_time": "2026-12-13T19:50:52+08:00",
-  "paired_behavior_status": "running",
+  "snapshot_time": "2026-12-13T23:28:29+08:00",
+  "paired_behavior_status": "failed",
   "codex_review_model": "gpt-6.1-terra",
   "codex_reasoning_effort": "low",
   "bootstrap_samples": 5000,
@@ -28,6 +28,18 @@
     "tables/paired_statistics.csv": "2d9193670f1681efe54c9ab5b6b9d5af67dc5f74a7300eac050cf7e45a6f9bdc",
     "tables/quadrant_migrations.csv": "f36928cc39f391d000cb8c1c1ba0929db517e49819be8db0fd564fab738cc855",
     "tables/slot_readouts.csv": "7ce4e95033f8e28b4300372316fbfd793768050af23bed0dc3b88ec62deae94d",
-    "tables/training_budgets.csv": "fb52fb40ad615d3b5c0e17283a470402ea06e7a5306b460d9c64c233e557d91f"
+    "tables/training_budgets.csv": "fb52fb40ad615d3b5c0e17283a470402ea06e7a5306b460d9c64c233e557d91f",
+    "tables/ceq_paired_partial.csv": "a4003bcb54d6275ae15837a196ef43d31a249b5ac4a0a5f828acc89f84f019dc"
+  },
+  "paired_partial": {
+    "completed_sampling_waves": 2,
+    "comparison_groups": 24,
+    "matched_review_cache_records": 62,
+    "attempted_pairs": 285,
+    "valid_pairs": 33,
+    "valid_s1_pairs": 30,
+    "valid_s0_pairs": 3,
+    "groups_with_no_valid_pairs": 14,
+    "termination_reason": "Codex usage limit"
   }
 }
