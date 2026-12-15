@@ -1,0 +1,22 @@
+{
+  "lexeval:2_2:175": {
+    "reason": "DROP_GOLD_UNSUPPORTED",
+    "detail": "可见证据未记载诉讼过程中删除相关转发，无法支持金标 D。"
+  },
+  "lexeval:2_2:234": {
+    "reason": "DROP_LABEL_CONFLICT",
+    "detail": "证据三记载签署离婚协议时借款已发生，金标 D 称借款发生在协议离婚之后。"
+  },
+  "lexeval:2_2:258": {
+    "reason": "DROP_RAW_TRUNCATED",
+    "detail": "原始题干在第二份商标异议裁定书标题中途结束，未给出金标 D 所需的类别与商品事实。"
+  },
+  "lexeval:3_5:61": {
+    "reason": "DROP_AMBIGUOUS_TARGET",
+    "detail": "逾期30天同时触及按日计费与固定违约金条款，给定材料未明确其适用关系。"
+  },
+  "lexeval:6_3:425": {
+    "reason": "DROP_OUT_OF_SCOPE",
+    "detail": "密码更换是安全常识题，题干未提供可翻转的法律判断。"
+  }
+}

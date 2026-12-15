@@ -1,0 +1,9 @@
+method: grpo
+beta: 0.04
+reference_model: null
+group_size: 8
+max_new_tokens: 512
+temperature: 0.8
+format_weight: 0.2
+correctness_weight: 1.0
+verifier: legal_rl.verifiers.legal_verifier:LegalVerifier

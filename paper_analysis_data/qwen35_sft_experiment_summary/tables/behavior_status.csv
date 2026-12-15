@@ -1,0 +1,13 @@
+﻿dataset,model,metric,pipeline_status,summary_entries,source_path
+SLJA,Qwen3.5-4B,C/E/Q,reviewed slot interventions required,0,runs/slja-qwen/pipeline.json
+SLJA,Qwen3.5-4B,legal_condition_response,verified case pairs required,0,runs/slja-qwen/pipeline.json
+SLJA,Qwen3.5-4B,irrelevant_perturbation_consistency,verified case pairs required,0,runs/slja-qwen/pipeline.json
+SLJA,Qwen3.5-9B,C/E/Q,reviewed slot interventions required,0,runs/slja-qwen/pipeline.json
+SLJA,Qwen3.5-9B,legal_condition_response,verified case pairs required,0,runs/slja-qwen/pipeline.json
+SLJA,Qwen3.5-9B,irrelevant_perturbation_consistency,verified case pairs required,0,runs/slja-qwen/pipeline.json
+LexEval,Qwen3.5-4B,C/E/Q,reviewed slot interventions required,0,runs/lexeval-qwen/pipeline.json
+LexEval,Qwen3.5-4B,legal_condition_response,verified case pairs required,0,runs/lexeval-qwen/pipeline.json
+LexEval,Qwen3.5-4B,irrelevant_perturbation_consistency,verified case pairs required,0,runs/lexeval-qwen/pipeline.json
+LexEval,Qwen3.5-9B,C/E/Q,reviewed slot interventions required,0,runs/lexeval-qwen/pipeline.json
+LexEval,Qwen3.5-9B,legal_condition_response,verified case pairs required,0,runs/lexeval-qwen/pipeline.json
+LexEval,Qwen3.5-9B,irrelevant_perturbation_consistency,verified case pairs required,0,runs/lexeval-qwen/pipeline.json

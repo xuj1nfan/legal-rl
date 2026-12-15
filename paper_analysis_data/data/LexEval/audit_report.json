@@ -1,0 +1,16 @@
+{
+  "dataset": "lexeval",
+  "split_counts": {
+    "train": 4000,
+    "probe": 400,
+    "dev": 500,
+    "test": 800
+  },
+  "fixed_candidates": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "uniform_baseline": 0.25
+}

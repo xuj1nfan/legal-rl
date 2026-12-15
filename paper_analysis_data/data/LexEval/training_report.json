@@ -1,0 +1,84 @@
+{
+  "mode": "full",
+  "thinking_policy": {
+    "blind": "enabled",
+    "shortcut": "disabled"
+  },
+  "train_questions": 4000,
+  "sft_count": 3737,
+  "dpo_count": 3730,
+  "training_source_sha256": "f42d8f2e0229c00ce34eed73f5818d3507348c731b184b9a1ab50f9191de5a93",
+  "stats": {
+    "blind_attempts": 4641,
+    "format_valid_attempts": 4632,
+    "first_attempts": 4000,
+    "format_valid_first_attempts": 3993,
+    "format_and_gold_questions": 3737,
+    "hard_collection_finished": 3737,
+    "sft_from_screening": 0,
+    "exhausted_without_valid_gold": 263
+  },
+  "first_attempt_format_rate": 0.99825,
+  "sft_qualification_rate": 0.93425,
+  "sft_length_chars": {
+    "min": 200,
+    "max": 512,
+    "in_200_to_600": 3737,
+    "pass_rate_among_format_and_gold": 1.0
+  },
+  "sft_slots_below_60": {
+    "fact": 73,
+    "matching": 17,
+    "exception": 408
+  },
+  "pilot_checks_passed": false,
+  "target_negative_mix": {
+    "hard": 4,
+    "anti_relay": 3,
+    "shortcut": 3
+  },
+  "max_pairs_at_exact_ratio": 3730,
+  "available_negatives": {
+    "hard": 2733,
+    "anti_relay": 3737,
+    "shortcut": 3574
+  },
+  "available_strict_negatives": {
+    "hard": 1849,
+    "anti_relay": 3737,
+    "shortcut": 3498
+  },
+  "available_hard_sources": {
+    "targeted_synthesis": 2160,
+    "historical_blind": 60,
+    "targeted_repair": 506,
+    "sampled_blind": 7
+  },
+  "exported_negatives": {
+    "hard": 1492,
+    "shortcut": 1119,
+    "anti_relay": 1119
+  },
+  "exported_negative_sources": {
+    "targeted_synthesis": 1232,
+    "targeted_repair": 208,
+    "historical_blind": 46,
+    "sampled_blind": 6,
+    "exception_shortcut": 1119,
+    "conclusion_replacement": 1119
+  },
+  "hard_blind_responses": 7361,
+  "hard_targeted_responses": 5187,
+  "hard_generation": {
+    "thinking": "disabled",
+    "blind_attempt_limit": 2,
+    "blind_temperature": 0.8,
+    "targeted_temperature": 0.7,
+    "targeted_attempt_limit": 2
+  },
+  "relaxed_length_pairs": 0,
+  "mean_chosen_chars": 321.5142091152815,
+  "mean_rejected_chars": 313.1986595174263,
+  "mean_relative_length_difference": 0.025863707923632143,
+  "mean_relative_length_limit": 0.1
+}

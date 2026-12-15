@@ -1,0 +1,17 @@
+dataset,model_size,method,milestone,tolerance,empty_passed,prefix_passed,input_passed,passed,max_abs_logits_empty,max_abs_logits_full_prefix,max_abs_logits_blocked_prefix,max_abs_logits_blocked_input
+slja,4b,base,0,0.001,True,True,True,True,0.0,6.234375,0.0,11.25
+slja,4b,sft,100,0.001,True,True,True,True,0.0,6.375,0.0,9.5625
+slja,4b,dpo,100,0.001,True,True,True,True,0.0,10.9375,0.0,16.625
+slja,4b,grpo,100,0.001,True,True,True,True,0.0,5.28125,0.0,11.125
+slja,9b,base,0,0.001,True,True,True,True,0.0,8.5,0.0,8.75
+slja,9b,sft,100,0.001,True,True,True,True,0.0,8.75,0.0,7.0625
+slja,9b,dpo,100,0.001,True,True,True,True,0.0,28.96875,0.0,29.0625
+slja,9b,grpo,100,0.001,True,True,True,True,0.0,8.9375,0.0,8.875
+lexeval,4b,base,0,0.001,True,True,True,True,0.0,5.3828125,0.0,4.28125
+lexeval,4b,sft,100,0.001,True,True,True,True,0.0,5.4375,0.0,4.0703125
+lexeval,4b,dpo,100,0.001,True,True,True,True,0.0,8.53125,0.0,10.1875
+lexeval,4b,grpo,100,0.001,True,True,True,True,0.0,4.5,0.0,4.3642578125
+lexeval,9b,base,0,0.001,True,True,True,True,0.0,6.1796875,0.0,5.09375
+lexeval,9b,sft,100,0.001,True,True,True,True,0.0,5.171875,0.0,4.46875
+lexeval,9b,dpo,100,0.001,True,True,True,True,0.0,14.0,0.0,19.875
+lexeval,9b,grpo,100,0.001,True,True,True,True,0.0,5.6875,0.0,6.25

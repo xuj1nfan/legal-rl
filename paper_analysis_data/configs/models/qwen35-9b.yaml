@@ -1,0 +1,3 @@
+model: Qwen/Qwen3.5-9B
+architecture: qwen35
+protocol: replay

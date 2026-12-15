@@ -1,0 +1,5 @@
+﻿dataset,model,ccr_auc_threshold,dev_rows,valid_ccr,dev_source_sha256,source_path
+SLJA,Qwen3.5-4B,8.39991535899652,500,496,0ff57936b6bd68a0bd0e66b5658aa14e6913c2a32fa609fefda071827b0eafef,runs/slja-qwen/mechanism/4b/dev-threshold.json
+SLJA,Qwen3.5-9B,4.067413913975579,500,496,0ff57936b6bd68a0bd0e66b5658aa14e6913c2a32fa609fefda071827b0eafef,runs/slja-qwen/mechanism/9b/dev-threshold.json
+LexEval,Qwen3.5-4B,14.114645771218203,500,486,8d05a45b3f5e790ac5e322e915dc10e4e2617f1f2d483b59470e519be54baeb6,runs/lexeval-qwen/mechanism/4b/dev-threshold.json
+LexEval,Qwen3.5-9B,14.229667573251799,500,459,8d05a45b3f5e790ac5e322e915dc10e4e2617f1f2d483b59470e519be54baeb6,runs/lexeval-qwen/mechanism/9b/dev-threshold.json

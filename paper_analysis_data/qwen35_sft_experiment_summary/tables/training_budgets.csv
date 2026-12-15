@@ -1,0 +1,17 @@
+﻿dataset,model,milestone,num_train_samples,generated_tokens,optimized_tokens,optimizer_steps,gpu_wall_time_sec,peak_vram_gb,budget_source,checkpoint_source
+SLJA,Qwen3.5-4B,0,0,0,0,0,0.0013040881603956223,8.16963529586792,runs/slja-qwen/sft/4b/checkpoint-000/budget.json,runs/slja-qwen/sft/4b/checkpoint-000/checkpoint.json
+SLJA,Qwen3.5-4B,25,746,0,154495,373,541.714395372197,9.43525505065918,runs/slja-qwen/sft/4b/checkpoint-025/budget.json,runs/slja-qwen/sft/4b/checkpoint-025/checkpoint.json
+SLJA,Qwen3.5-4B,50,1490,0,308457,745,1085.214775679633,9.463788032531738,runs/slja-qwen/sft/4b/checkpoint-050/budget.json,runs/slja-qwen/sft/4b/checkpoint-050/checkpoint.json
+SLJA,Qwen3.5-4B,100,2980,0,618684,1490,2154.8611182477325,9.603137969970703,runs/slja-qwen/sft/4b/checkpoint-100/budget.json,runs/slja-qwen/sft/4b/checkpoint-100/checkpoint.json
+SLJA,Qwen3.5-9B,0,0,0,0,0,0.0009395089000463486,17.000235080718994,runs/slja-qwen/sft/9b/checkpoint-000/budget.json,runs/slja-qwen/sft/9b/checkpoint-000/checkpoint.json
+SLJA,Qwen3.5-9B,25,746,0,154495,373,540.3544830922037,18.458529472351074,runs/slja-qwen/sft/9b/checkpoint-025/budget.json,runs/slja-qwen/sft/9b/checkpoint-025/checkpoint.json
+SLJA,Qwen3.5-9B,50,1490,0,308457,745,1080.697729172185,18.48152732849121,runs/slja-qwen/sft/9b/checkpoint-050/budget.json,runs/slja-qwen/sft/9b/checkpoint-050/checkpoint.json
+SLJA,Qwen3.5-9B,100,2980,0,618684,1490,2160.3378403242677,18.62608051300049,runs/slja-qwen/sft/9b/checkpoint-100/budget.json,runs/slja-qwen/sft/9b/checkpoint-100/checkpoint.json
+LexEval,Qwen3.5-4B,0,0,0,0,0,0.0021631401032209396,8.16963529586792,runs/lexeval-qwen/sft/4b/checkpoint-000/budget.json,runs/lexeval-qwen/sft/4b/checkpoint-000/checkpoint.json
+LexEval,Qwen3.5-4B,25,910,0,187474,455,677.1057764608413,10.601064205169678,runs/lexeval-qwen/sft/4b/checkpoint-025/budget.json,runs/lexeval-qwen/sft/4b/checkpoint-025/checkpoint.json
+LexEval,Qwen3.5-4B,50,1818,0,375099,909,1340.7503374088556,10.601064205169678,runs/lexeval-qwen/sft/4b/checkpoint-050/budget.json,runs/lexeval-qwen/sft/4b/checkpoint-050/checkpoint.json
+LexEval,Qwen3.5-4B,100,3636,0,748748,1818,2655.7020587287843,10.654560089111328,runs/lexeval-qwen/sft/4b/checkpoint-100/budget.json,runs/lexeval-qwen/sft/4b/checkpoint-100/checkpoint.json
+LexEval,Qwen3.5-9B,0,0,0,0,0,0.0009464696049690247,17.000235080718994,runs/lexeval-qwen/sft/9b/checkpoint-000/budget.json,runs/lexeval-qwen/sft/9b/checkpoint-000/checkpoint.json
+LexEval,Qwen3.5-9B,25,910,0,187474,455,682.1906637046486,20.03425645828247,runs/lexeval-qwen/sft/9b/checkpoint-025/budget.json,runs/lexeval-qwen/sft/9b/checkpoint-025/checkpoint.json
+LexEval,Qwen3.5-9B,50,1818,0,375099,909,1346.458834586665,20.03425645828247,runs/lexeval-qwen/sft/9b/checkpoint-050/budget.json,runs/lexeval-qwen/sft/9b/checkpoint-050/checkpoint.json
+LexEval,Qwen3.5-9B,100,3636,0,748748,1818,2661.96701679565,20.102076530456543,runs/lexeval-qwen/sft/9b/checkpoint-100/budget.json,runs/lexeval-qwen/sft/9b/checkpoint-100/checkpoint.json
