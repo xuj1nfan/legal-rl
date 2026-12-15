@@ -1,0 +1,13 @@
+dataset,model_size,method,milestone,rows,curves,nodes,full_zero_clips,blocked_zero_clips,full_probability_nodes,blocked_probability_nodes,signed_curves,missing_curves
+slja,4b,base,0,800,795,8745,0,0,8745,8745,795,5
+slja,4b,sft,100,800,798,8778,0,0,8778,8778,798,2
+slja,4b,grpo,100,800,796,8756,0,0,8756,8756,796,4
+slja,9b,base,0,800,798,8778,0,0,8778,8778,798,2
+slja,9b,sft,100,800,798,8778,0,0,8778,8778,798,2
+slja,9b,grpo,100,800,798,8778,0,0,8778,8778,798,2
+lexeval,4b,base,0,800,778,8558,0,0,8558,8558,778,22
+lexeval,4b,sft,100,800,800,8800,0,0,8800,8800,800,0
+lexeval,4b,grpo,100,800,795,8745,0,0,8745,8745,795,5
+lexeval,9b,base,0,800,732,8052,0,0,8052,8052,732,68
+lexeval,9b,sft,100,800,800,8800,0,0,8800,8800,800,0
+lexeval,9b,grpo,100,800,798,8778,0,0,8778,8778,798,2

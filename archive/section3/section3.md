@@ -2,7 +2,7 @@
 
 后训练提高法律任务准确率时，模型可能在读完案情后就能更准确地判断案件，也可能在后续推理中纠正更多早期错误。两种变化可以同时发生，也可能相互抵消。本研究追踪同一道题在**显式推理进度**和**模型训练进度**两个维度上的变化，考察早期答案倾向、对推理前缀的依赖以及法律条件响应能力之间的关系。
 
-研究使用 Qwen3.5-4B 和 Qwen3.5-9B 的基座及 SFT、DPO、GRPO 检查点。主体分析覆盖 40 组、32,000 条锁定测试记录。行为证据包括历史局部编辑的 1,029 条重打分记录和 33 个已核验的同题配对。决定性条件与无关扰动留作后续研究（3.4.1）。数据索引见 [第 3 节最终数据清单](FINAL_DATA_INVENTORY.md)。
+研究使用 Qwen3.5-4B 和 Qwen3.5-9B 的基座及 SFT、DPO、GRPO 检查点。主体分析覆盖 40 组、32,000 条锁定测试记录。行为证据包括历史局部编辑的 1,029 条重打分记录和 33 个已核验的同题配对。决定性条件与无关扰动留作后续研究（3.4.1）。数据索引见 [第 3 节最终数据清单](../../FINAL_DATA_INVENTORY.md)。
 
 | 研究问题 | 分析对象 | 主要证据 |
 |---|---|---|
@@ -164,7 +164,7 @@ $$
 d(t)=\mathbb E_{y\sim P_t^F}[\delta_t(y)].
 $$
 
-$\delta_t(y^*)>0$ 表示同一位置的正常读出比阻断读出更支持标准答案。槽内变化则比较 $P_{b_m}^F(y^*)$ 和 $P_{b_{m-1}}^F(y^*)$。阻断基线随位置变化时，两种比较的方向可能不同。29,403 条轨迹具备三槽位面积和实测边界，方向比较使用保存的候选分布。终点对照使用同一条曲线的 $d(L)$。 [槽位方向](qwen35_section3_supplement_summary/tables/section3_slot_direction.csv) · [终点 KL 对照](qwen35_section3_supplement_summary/tables/section3_endpoint_ccr_comparison.csv)
+$\delta_t(y^*)>0$ 表示同一位置的正常读出比阻断读出更支持标准答案。槽内变化则比较 $P_{b_m}^F(y^*)$ 和 $P_{b_{m-1}}^F(y^*)$。阻断基线随位置变化时，两种比较的方向可能不同。29,403 条轨迹具备三槽位面积和实测边界，方向比较使用保存的候选分布。终点对照使用同一条曲线的 $d(L)$。 [槽位方向](../../qwen35_section3_supplement_summary/tables/section3_slot_direction.csv) · [终点 KL 对照](../../qwen35_section3_supplement_summary/tables/section3_endpoint_ccr_comparison.csv)
 
 ### 3.3.4 干预范围的核验
 
@@ -174,7 +174,7 @@ $\delta_t(y^*)>0$ 表示同一位置的正常读出比阻断读出更支持标�
 2. 固定案情、前缀长度和评分位置，替换为内容不同的等长前缀。若 Full 能区分两前缀，检查相应差异在 Blocked 下是否减弱或消失。
 3. 保持干预方式不变，改变决定性输入信息，检查 Blocked 对原始输入的响应是否仍然存在。
 
-16 组均通过上述核验。Qwen 的 CCR-replay 在相同绝对位置下替换实际前缀，阻断实际推理内容进入指定通路，保留输入状态和位置推进。结果见 [阻断核验表](qwen35_section3_supplement_summary/tables/isolation_checks.csv)。
+16 组均通过上述核验。Qwen 的 CCR-replay 在相同绝对位置下替换实际前缀，阻断实际推理内容进入指定通路，保留输入状态和位置推进。结果见 [阻断核验表](../../qwen35_section3_supplement_summary/tables/isolation_checks.csv)。
 
 ## 3.4 法律行为检验
 
@@ -222,7 +222,7 @@ Q_h=\frac1{|S|}\sum_{i\in S}\mathbf 1\{\hat y_i^h\ne\hat y_i\},
 \qquad Q_{\rm net}=Q_{\rm flip}-Q_{\rm ctrl}.
 $$
 
-flip 在 $S_1$ 中指 adv，在 $S_0$ 中指 fix。$Q_{\rm net}\in[-1,1]$ 表示两类编辑的标签变化率之差。分组报告原本正确的答案被改错的比例和原本错误的答案被修复的比例。所有条件指标均报告有效样本量和覆盖率，空集合记为 NA。重打分共保留 1,029 条，其中 $S_1$ 为 924 条、$S_0$ 为 105 条。历史检查点分别抽样，同一检查点的条件均值按各自样本解释。共同题结果冻结在 33 个有效配对（$S_1$ 为 30 个、$S_0$ 为 3 个），按 24 个比较条件组继续报告实际有效分母，其中 14 组为空。同题配对采用阶段性证据口径，样本追补在本次收口时结束。 [重打分及分母](qwen35_section3_supplement_summary/tables/section3_ceq_final_rescored.csv) · [同题配对及分母](qwen35_section3_supplement_summary/tables/section3_ceq_final_paired.csv)
+flip 在 $S_1$ 中指 adv，在 $S_0$ 中指 fix。$Q_{\rm net}\in[-1,1]$ 表示两类编辑的标签变化率之差。分组报告原本正确的答案被改错的比例和原本错误的答案被修复的比例。所有条件指标均报告有效样本量和覆盖率，空集合记为 NA。重打分共保留 1,029 条，其中 $S_1$ 为 924 条、$S_0$ 为 105 条。历史检查点分别抽样，同一检查点的条件均值按各自样本解释。共同题结果冻结在 33 个有效配对（$S_1$ 为 30 个、$S_0$ 为 3 个），按 24 个比较条件组继续报告实际有效分母，其中 14 组为空。同题配对采用阶段性证据口径，样本追补在本次收口时结束。 [重打分及分母](../../qwen35_section3_supplement_summary/tables/section3_ceq_final_rescored.csv) · [同题配对及分母](../../qwen35_section3_supplement_summary/tables/section3_ceq_final_paired.csv)
 
 ## 3.5 ECI 与 CCR 的联合分析
 
@@ -289,11 +289,11 @@ $$
 +\left(D_k-D_{\rm base}\right).
 $$
 
-第一项衡量读完输入时已能观察到的准确率变化。第二项衡量从早期到最终的净改善变化。早期错误减少后可修正的题数也会减少，故同时报告两种正误转换及各自分母。16 个基座与终点组合的完整结果按案件配对重抽 5,000 次给出 95% 区间。 [准确率分解及区间](qwen35_section3_supplement_summary/tables/section3_accuracy_decomposition.csv)
+第一项衡量读完输入时已能观察到的准确率变化。第二项衡量从早期到最终的净改善变化。早期错误减少后可修正的题数也会减少，故同时报告两种正误转换及各自分母。16 个基座与终点组合的完整结果按案件配对重抽 5,000 次给出 95% 区间。 [准确率分解及区间](../../qwen35_section3_supplement_summary/tables/section3_accuracy_decomposition.csv)
 
 ### 3.6.3 统计比较与结论范围
 
-各任务和模型规模分别报告 Accuracy、Macro-F1、ECI Rate 与 CCR-AUC。在已保存推理长度或可从原轨迹准确还原长度时，同时报告 CCR-mean 和推理长度。对面积和长度同时给出中位数与四分位区间。对每种方法，比较基座与训练终点的同题变化，并用中间检查点描述演化趋势。跨方法比较采用共同有效的题目，报告每组有效分母、缺失原因和覆盖率。对 C/E 等依赖答题正误的指标，使用冻结的共同可编辑样本作阶段性对照。LexEval 4B DPO 的 CCR 有效题与缺失题独立报告。 [主表](qwen35_section3_supplement_summary/tables/section3_main_metrics.csv) · [DPO 诊断](qwen35_section3_supplement_summary/DPO_DIAGNOSIS.md)
+各任务和模型规模分别报告 Accuracy、Macro-F1、ECI Rate 与 CCR-AUC。在已保存推理长度或可从原轨迹准确还原长度时，同时报告 CCR-mean 和推理长度。对面积和长度同时给出中位数与四分位区间。对每种方法，比较基座与训练终点的同题变化，并用中间检查点描述演化趋势。跨方法比较采用共同有效的题目，报告每组有效分母、缺失原因和覆盖率。对 C/E 等依赖答题正误的指标，使用冻结的共同可编辑样本作阶段性对照。LexEval 4B DPO 的 CCR 有效题与缺失题独立报告。 [主表](../../qwen35_section3_supplement_summary/tables/section3_main_metrics.csv) · [DPO 诊断](../../qwen35_section3_supplement_summary/DPO_DIAGNOSIS.md)
 
 以原始题目或案件为单位进行配对 bootstrap，报告主要差值的 95% 置信区间。同一题的变体、不同训练方法及检查点的记录随原题共同抽取。若只有一次训练运行，置信区间反映评测题目抽样带来的不确定性，不能估计独立重复训练之间的波动。
 

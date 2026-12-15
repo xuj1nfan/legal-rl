@@ -1,10 +1,23 @@
 # 法律推理机制测量与后训练
 
-研究协议见 [修订研究计划](rethinking.md)，代码与计划的逐项核对见 [Phase 0 核查](reports/phase0_audit.md)。数据字段与示例见 [JSONL Schema](data/README_SCHEMA.md)。
+当前研究的唯一执行依据是 [最终研究计划](real_plan.md)。P0.1–P0.4 使用现有实验数据在 CPU 上完成，无需启动新的模型训练。数据字段与示例见 [JSONL Schema](data/README_SCHEMA.md)。
 
-SLJA 和 LexEval 上 Qwen3.5-4B／9B 的检查点测量、线性探针及逐题指标见 [SFT](qwen35_sft_experiment_summary/README.md)、[DPO](qwen35_dpo_experiment_summary/README.md)、[GRPO](qwen35_grpo_experiment_summary/README.md) 和 [三种方法的实验覆盖](reports/qwen35_experiment_coverage.md)。局部法律槽位翻转的启动命令见 [C/E/Q 说明](docs/qwen_ceq.md)。
+SLJA 和 LexEval 上 Qwen3.5-4B／9B 的检查点测量、线性探针及逐题指标见 [SFT](qwen35_sft_experiment_summary/README.md)、[DPO](qwen35_dpo_experiment_summary/README.md)、[GRPO](qwen35_grpo_experiment_summary/README.md) 和 [三种方法的实验覆盖](archive/section3/reports/qwen35_experiment_coverage.md)。局部法律槽位翻转的启动命令见 [C/E/Q 说明](docs/qwen_ceq.md)。
 
-[第 3 节正文](section3.md)采用 [最终数据清单](FINAL_DATA_INVENTORY.md) 中的冻结产物。[离线统计汇总](qwen35_section3_supplement_summary/FINAL_OFFLINE_RESULTS.md)列出准确率分解、CCR 槽位方向、终点对照和 C/E/Q。[DPO 诊断](qwen35_section3_supplement_summary/DPO_DIAGNOSIS.md)汇总解析异常与 CCR 覆盖差异。
+[冻结数据清单](FINAL_DATA_INVENTORY.md)列出 P0 可复用的数据和复现入口。[离线统计汇总](qwen35_section3_supplement_summary/FINAL_OFFLINE_RESULTS.md)和 [DPO 诊断](qwen35_section3_supplement_summary/DPO_DIAGNOSIS.md)记录已有结果。旧计划、章节稿、图表和阶段报告见 [第 3 节历史归档](archive/section3/README.md)。
+
+## 运行 P0 CPU 分析
+
+从仓库根目录使用包含 NumPy 和 scikit-learn 的 Python 环境运行。
+
+```bash
+python -m scripts.run_research_p0 --output runs/research-p0-local
+python -m scripts.run_p05_ccr_audit --p0 runs/research-p0-local
+```
+
+现有运行结果见 [P0.1–P0.4 摘要与 CSV](runs/research-p0/REPORT.md) 和 [P05 正误切片核验](runs/research-p0/p05/P05_ccr_correctness_audit.md)。正式运行默认执行 5,000 次案件级配对 bootstrap。复跑前按[冻结数据清单](FINAL_DATA_INVENTORY.md)准备本地曲线和测量缓存。重复运行时给 `--output` 指定新的目录。
+
+## 开发测试
 
 ```bash
 python -m pip install -r requirements-dev.txt
@@ -42,7 +55,7 @@ python -m legal_rl.rollouts --model-config configs/models/qwen35-4b.yaml \
 - Qwen3.5 使用 `CCR-replay`。适配器核对配置与实际的全注意力、Gated DeltaNet、因果卷积模块。Blocked 从空缓存重放，用固定占位符替换实际推理 Token，并屏蔽其注意力键。两臂的序列长度、评分位置与绝对 RoPE 位置一致。重放保留 prompt 状态经过占位位置的中性递归和卷积推进，因此仍含位置与进度效应。每行记录 `blocked_pathways`、`residual_pathways` 与协议。两个协议单独运行和保存。
 - `python -m legal_rl.analyze mechanism-summary --data INPUT --output SUMMARY` 汇总准确率、Macro-F1、格式覆盖率、有效 ECI/CCR 分母与并列率。中断的同协议贪心评测可使用 `--resume`。协议、模板或评分设置改变时使用新输出路径。
 
-自检结果见 [CCR 通路隔离自检](reports/intervention_isolation.md)。复现可运行 `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 python -m pytest -q -s tests/test_intervention_isolation.py`。
+自检结果见 [CCR 通路隔离自检](archive/section3/reports/intervention_isolation.md)。复现可运行 `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 python -m pytest -q -s tests/test_intervention_isolation.py`。
 
 ## SLJA 罪名预测
 
@@ -145,8 +158,8 @@ python -m legal_rl.analyze checkpoint --base-dev BASE_DEV --base BASE_TEST \
 | `legal_rl/`、`configs/` | 当前评测、模型适配和训练代码与配置 |
 | `data/` | 当前 JSONL Schema 和合成数据 |
 | `scripts/`、`tests/` | 当前 CPU 冒烟和测试 |
-| `reports/` | Phase 0 核查和隔离自检报告 |
-| `runs/` | 当前运行产物，保留了通过验收的 CPU 结果 |
+| `runs/` | 本地冻结逐题测量、原始曲线、历史检查点及运行产物 |
+| [archive/section3/](archive/section3/README.md) | 旧计划、章节稿、中间图表、阶段报告和分析数据快照 |
 | [archive/legacy/](archive/legacy/README.md) | 旧实验数据、结果、图表、基线和专项脚本 |
 
 MAP-GRPO 和行为实验命令见 [实验说明](docs/map_grpo.md)。

@@ -1,6 +1,6 @@
 # 第 3 节数据闭环：5 组表格
 
-数据源：`cache/measurement_questions.jsonl`（32,000 条冻结逐题记录；服务器原文件为 `paper_analysis_data/runs/section3-supplement/measurement_questions.jsonl`）、`qwen35_section3_supplement_summary/tables/*.csv`。
+数据来源为 32,000 条[冻结逐题记录](../paper_analysis_data/runs/section3-supplement/measurement_questions.jsonl)及[冻结汇总表](../paper_analysis_data/qwen35_section3_supplement_summary/tables/)。
 重算脚本：`build_tables.py`。95% 区间：按 case 聚类的 5,000 次 bootstrap（seed=42，与原文分解表同口径）；表格数值单位除注明外为百分比（0–100）或百分点（pp）。
 
 ## 1. 主结果基准表：绝对 Accuracy 与 Macro-F1

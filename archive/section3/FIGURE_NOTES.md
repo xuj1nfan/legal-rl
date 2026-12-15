@@ -1,6 +1,6 @@
 # 第 3 节代表性图表（6 张）
 
-**数据来源**：`xjf@10.24.30.133:/home/xjf/projects/legal-rl-ceq/paper_analysis_data/qwen35_section3_supplement_summary/tables/`
+**数据来源**：[冻结分析数据表](paper_analysis_data/qwen35_section3_supplement_summary/tables/)
 **生成脚本**：`make_figures.py`（matplotlib + pandas，读取本目录下的 `qwen35_section3_supplement_summary/tables/*.csv`）
 **输出**：`figures/fig1–fig6`（PNG 300 dpi + 矢量 PDF），`figures/figures_pack.pdf` 为六图合集
 **配套数值表**：绝对 Accuracy/Macro-F1 及 95% CI、p01/p10、E/Q 分拆、四象限迁移、分位数见 [deliverables/DATA_CLOSURE.md](deliverables/DATA_CLOSURE.md)

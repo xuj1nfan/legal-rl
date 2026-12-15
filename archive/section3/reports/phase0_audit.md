@@ -18,4 +18,4 @@
 
 - 检查现有 LawBench 训练和测试文件，共 2,000 条训练记录、500 条测试记录，题号未跨集。新划分测试覆盖同题多轨迹及同案多题。
 - `diagnose` 保留探针置信度与瓶颈功能。主指标从 `rollouts --mechanism` 产生，已有终点字段不参与象限。
-- [架构隔离报告](intervention_isolation.md) 和 [数据 Schema](../data/README_SCHEMA.md) 给出新入口的复现与数据约束。历史运行目录和图表保持原口径。
+- [架构隔离报告](intervention_isolation.md) 和 [数据 Schema](../../../data/README_SCHEMA.md) 给出新入口的复现与数据约束。历史运行目录和图表保持原口径。

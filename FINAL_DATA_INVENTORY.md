@@ -1,6 +1,6 @@
 # 第 3 节最终数据清单
 
-本清单固定方案 B 的写作口径。主体为 SLJA 与 LexEval、Qwen3.5-4B 与 9B、基座及 SFT／DPO／GRPO。每个任务的锁定测试集有 800 题。40 组共 32,000 条检查点记录。局部行为使用 1,029 条重打分和 33 个已核验的同题配对。决定性条件与无关扰动留作后续研究（[3.4.1](section3.md#341-决定性条件与无关扰动)）。
+本清单索引 [最终研究计划](real_plan.md) 可复用的冻结数据。主体为 SLJA 与 LexEval、Qwen3.5-4B 与 9B、基座及 SFT／DPO／GRPO。每个任务的锁定测试集有 800 题。40 组共 32,000 条检查点记录。局部行为使用 1,029 条重打分和 33 个已核验的同题配对。下表编号沿用 [历史第 3 节稿](archive/section3/section3.md)。
 
 ## 正文主表
 
@@ -43,4 +43,4 @@
     python -m scripts.diagnose_section3_dpo
     python -m scripts.analyze_section3_offline
 
-[离线统计汇总](qwen35_section3_supplement_summary/FINAL_OFFLINE_RESULTS.md) · [第 3 节正文](section3.md) · [收口后的研究计划](rethinking.md)
+[离线统计汇总](qwen35_section3_supplement_summary/FINAL_OFFLINE_RESULTS.md) · [第 3 节历史归档](archive/section3/README.md)
