@@ -125,10 +125,10 @@ class MechanismAdapter(ABC):
                 scores[batch] = (values / length if length_norm else values).cpu()
         return scores
 
-    def trajectory(self, prompt_ids, generated_ids, completion, labels):
+    def trajectory(self, prompt_ids, generated_ids, completion, labels, *, allow_empty_conclusion=False):
         slots, prediction = parse(completion, labels)
         try:
-            before, _, _ = final_parts(completion)
+            before, _, _ = final_parts(completion, allow_empty=allow_empty_conclusion)
         except ValueError:
             before = None
         try:
@@ -143,24 +143,34 @@ class MechanismAdapter(ABC):
                     trajectory_len=length, slot_offsets=offsets, slot_count=len(offsets),
                     crossing_boundaries=crossing, slot_token_boundaries=spans)
 
-    def generate_structured_cot(self, prompt, max_new_tokens, *, candidates, temperature=0):
+    def generate_structured_cot(self, prompt, max_new_tokens, *, candidates, temperature=0,
+                                allow_empty_conclusion=False):
         completions, prompt_ids, generated = generate(
             self.model, self.tokenizer, prompt, 1, max_new_tokens, temperature, return_tokens=True)
-        return self.trajectory(prompt_ids, generated[0], completions[0], candidates)
+        return self.trajectory(prompt_ids, generated[0], completions[0], candidates,
+                               allow_empty_conclusion=allow_empty_conclusion)
 
-    def compute_eci(self, sample):
+    def start_scores(self, sample):
         labels = sample['labels']
-        prediction = sample.get('prediction')
-        if prediction not in labels:
-            raise ValueError('illegal_final_label')
         ids = sample.get('prompt_ids')
         if ids is None:
             ids = self.tokenizer.encode(prompt(sample, self.tokenizer), add_special_tokens=False)
-        scores = self._candidate_scores(ids, self.encode_candidates(labels).token_ids,
-                                        length_norm=sample.get('length_norm', False))
-        return {'labels': labels, **early_metrics(scores, labels.index(prediction), sample.get('tau', 1.5))}
+        if sample.get('eci_start') == 'anchored':
+            ids = ids + self.anchor_ids
+        return self._candidate_scores(ids, self.encode_candidates(labels).token_ids,
+                                      length_norm=sample.get('length_norm', False))
 
-    def compute_ccr_curve(self, sample, trajectory, measure_points, protocol="masked", tau=1.5):
+    def compute_eci(self, sample, *, start_scores=None):
+        labels = sample['labels']
+        prediction = sample.get('prediction')
+        if prediction not in labels and sample.get('eci_start') != 'anchored':
+            raise ValueError('illegal_final_label')
+        scores = self.start_scores(sample) if start_scores is None else start_scores
+        index = labels.index(prediction) if prediction in labels else None
+        return {'labels': labels, **early_metrics(scores, index, sample.get('tau', 1.5))}
+
+    def compute_ccr_curve(self, sample, trajectory, measure_points, protocol="masked", tau=1.5,
+                          *, anchored_start_scores=None):
         metadata = self.pathway_metadata(protocol)
         labels = sample['labels']
         sequences = self.encode_candidates(labels).token_ids
@@ -170,11 +180,13 @@ class MechanismAdapter(ABC):
         if length < 1 or length > len(generated):
             raise ValueError('no_complete_reasoning_token')
         points = positions_for(length, trajectory['slot_offsets'], measure_points)
+        length_norm = sample.get('length_norm', False)
         curve = []
         for t in points:
             context = prompt_ids + generated[:t] + self.anchor_ids
-            length_norm = sample.get('length_norm', False)
-            log_p = log_distribution(self._candidate_scores(context, sequences, length_norm), tau)
+            scores = (anchored_start_scores if t == 0 and anchored_start_scores is not None
+                      else self._candidate_scores(context, sequences, length_norm))
+            log_p = log_distribution(scores, tau)
             log_q = (log_distribution(self._candidate_scores(context, sequences, length_norm,
                                                               (len(prompt_ids), len(prompt_ids) + t, protocol)), tau)
                      if t else log_p)

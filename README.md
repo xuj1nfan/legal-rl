@@ -49,6 +49,7 @@ python -m legal_rl.rollouts --model-config configs/models/qwen35-4b.yaml \
 ```
 
 - ECI 在生成用 prompt 的末 Token 评分，输出 `eci`、`is_tie`、`early_rank`、`margin_0`、`p0_y_hat` 和按 `labels` 排列的 `p0`。并列第一中的最终标签计 1。非法最终标签进入失败分母。
+- 冻结版 Gemma 4 LexEval 运行通过 `--eci-start anchored` 使用 `[最终结论]` 锚点。`p0` 与 CCR 的第一个 Full 节点共用候选评分。非法最终标签仍保存 `p0`、起点首选及正误，ECI 留空，并按可定位的推理边界计算 CCR。输出保存 11 个原始采样位置、去重后的实际曲线及有符号金标支持差。`--eci-start legacy` 保留历史 ECI 口径。
 - 候选 verbalizer 为一个空格加原始标签，各候选固定 Token 序列的对数概率求和，候选 Token 序列存在前缀包含时全体追加 EOS。默认温度为 1.5。候选编码长度不等时提示，通过 `--length-norm` 运行敏感性分析。
 - CCR 在真实推理前缀后追加固定 `[最终结论]` 评分锚点。每点记录 `p_full`、`p_blocked`、Token 偏移和 KL，沿真实间距积分，得到 `ccr_auc` 和 `ccr_mean`。同时保存四槽位 Token 起止索引、推理长度、可定位的推理槽位数和跨 Token 边界。默认含首尾共 11 个采样位置，`--measure-points slots` 按槽位测量，可指定 10–20 个等间距位置。
 - Gemma 4 使用 `CCR-masked`。Eager 4D 掩码分别传给全局层和滑窗层。两类层的评分锚点及全部候选预测位置都屏蔽推理 Token。全局层保留完整 prompt，局部层保留原生窗口内的 prompt 边。纯文本加载提取 Gemma4 或 Gemma4 Unified 的文本骨干，复用原 checkpoint 的文本权重和生成停止符。 [Gemma 4 文档](https://huggingface.co/docs/transformers/model_doc/gemma4) · [Gemma 4 Unified 文档](https://huggingface.co/docs/transformers/model_doc/gemma4_unified)

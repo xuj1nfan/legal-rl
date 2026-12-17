@@ -8,6 +8,8 @@ import math
 import os
 from pathlib import Path
 import random
+import tempfile
+from time import perf_counter
 
 from accelerate import Accelerator
 from accelerate.utils import AutocastKwargs, set_seed
@@ -32,18 +34,27 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 
 
+def grpo_completion_limit(prompt_tokens, config):
+    limit = config['max_new_tokens']
+    if config.get('cap_rollout_to_context'):
+        return min(limit, config['max_seq_length'] - prompt_tokens)
+    return limit
+
+
 def save_milestone(accelerator, model, tokenizer, output, config, percent, step, budget):
     counts = budget.export()
     if accelerator.is_main_process:
         target = output / f'checkpoint-{percent:03d}'
-        target.mkdir()
         kind = 'base' if percent == 0 else config['finetune']
-        if kind != 'base':
-            accelerator.unwrap_model(model).save_pretrained(target, safe_serialization=True)
-        tokenizer.save_pretrained(target)
-        write_json(target / 'budget.json', counts)
-        write_json(target / 'checkpoint.json', dict(kind=kind, base_model=config['model'],
-                                                  milestone=percent, completed_steps=step))
+        with tempfile.TemporaryDirectory(prefix=f'.{target.name}-', dir=output) as staging:
+            staging = Path(staging)
+            if kind != 'base':
+                accelerator.unwrap_model(model).save_pretrained(staging, safe_serialization=True)
+            tokenizer.save_pretrained(staging)
+            write_json(staging / 'budget.json', counts)
+            write_json(staging / 'checkpoint.json', dict(kind=kind, base_model=config['model'],
+                                                       milestone=percent, completed_steps=step))
+            staging.rename(target)
     accelerator.wait_for_everyone()
 
 
@@ -59,8 +70,8 @@ def encode_training_row(row, tokenizer, config):
     for ids in suffixes:
         if ids[-1] != tokenizer.eos_token_id:
             ids.append(tokenizer.eos_token_id)
-    limit = max(map(len, suffixes)) if suffixes else config['max_new_tokens']
-    if not prompt_ids or len(prompt_ids) + limit > config['max_seq_length']:
+    limit = max(map(len, suffixes)) if suffixes else grpo_completion_limit(len(prompt_ids), config)
+    if not prompt_ids or limit < 1 or len(prompt_ids) + limit > config['max_seq_length']:
         raise ValueError(f"{row['sample_id']}: prompt plus completion exceeds max_seq_length or is empty")
     return prefix, prompt_ids, suffixes
 
@@ -127,7 +138,7 @@ def check_reference_tokenizer(tokenizer, reference_tokenizer):
         raise ValueError('The reference must use the same token vocabulary and EOS ID')
 
 
-def sample_group(model, tokenizer, prefix, config, micro_batch_size):
+def sample_group(model, tokenizer, prefix, config, micro_batch_size, max_new_tokens=None):
     # Generate with the evaluation graph and keep the optimization graph in
     # training mode so decoder activation checkpointing works during backward.
     was_training = model.training
@@ -137,7 +148,7 @@ def sample_group(model, tokenizer, prefix, config, micro_batch_size):
         for start in range(0, config['group_size'], micro_batch_size):
             count = min(micro_batch_size, config['group_size'] - start)
             prompt_ids, samples = sampled_tokens(model, tokenizer, prefix, count,
-                                                 config['max_new_tokens'], config['temperature'])
+                                                 max_new_tokens or config['max_new_tokens'], config['temperature'])
             completions.extend(samples)
     finally:
         model.train(was_training)
@@ -171,7 +182,8 @@ def train_example(model, raw, reference, tok, row, encoded, config, supports_sli
 
     group_size = config['group_size']
     micro_batch_size = min(group_size, config.get('grpo_micro_batch_size', group_size))
-    prompt_ids, suffixes = sample_group(raw, tok, prefix, config, micro_batch_size)
+    completion_limit = grpo_completion_limit(len(prompt_ids), config)
+    prompt_ids, suffixes = sample_group(raw, tok, prefix, config, micro_batch_size, completion_limit)
     outputs = tok.batch_decode(suffixes, skip_special_tokens=True, clean_up_tokenization_spaces=False)
     verified = [verifier(text, row) for text in outputs]
     rewards = torch.tensor([config['format_weight'] * item.format_reward
@@ -180,11 +192,16 @@ def train_example(model, raw, reference, tok, row, encoded, config, supports_sli
     advantages = group_advantages(rewards)
     legal = [item.legal for item in verified]
     strict = [item.legal and bool(item.format_reward) for item in verified]
+    eos = raw.generation_config.eos_token_id
+    eos = {eos} if isinstance(eos, int) else set(eos or [])
+    truncated = sum(len(ids) == completion_limit and int(ids[-1]) not in eos for ids in suffixes)
     log.update(rewards=rewards.tolist(), reward_mean=float(rewards.mean()),
                reward_std=float(rewards.std(unbiased=False)), legal_ratio=sum(legal) / group_size,
                valid_ratio=sum(strict) / group_size, format_rewards=[item.format_reward for item in verified],
                correctness_rewards=[item.correctness_reward for item in verified],
-               advantages=advantages.tolist(), grpo_micro_batch_size=micro_batch_size)
+               advantages=advantages.tolist(), grpo_micro_batch_size=micro_batch_size,
+               max_new_tokens_used=completion_limit,
+               same_reward_group=bool((rewards == rewards[0]).all()), truncated_rollouts=truncated)
     count = sum(map(len, suffixes))
     temperature = config['temperature']
     loss_value = 0.0
@@ -287,17 +304,27 @@ def run(config):
     with (output / f'train-rank{a.process_index}.jsonl').open('w', encoding='utf-8', buffering=1) as log:
         completed = 0
         while completed < steps:
+            started = perf_counter()
             for _ in range(accumulation):
                 index = [next(order) for _ in range(a.num_processes)][a.process_index]
                 with a.accumulate(model), a.autocast():
                     loss, generated, optimized, entry = train_example(
                         model, raw, reference, tok, rows[index], encoded[index], config, supports_slice,
                         verifier, a)
+                    if a.sync_gradients and config.get('verify_steps', 0) > completed:
+                        norms = [p.grad.detach().float().norm() for p in raw.parameters() if p.grad is not None]
+                        norm = torch.stack(norms).norm() if norms else torch.zeros((), device=a.device)
+                        finite_ranks = a.reduce(torch.isfinite(norm).int(), reduction='sum').item()
+                        if finite_ranks != a.num_processes:
+                            raise FloatingPointError('Nonfinite gradient reached the optimizer')
+                        entry['grad_norm'] = float(norm)
                     optimizer.step()
                     optimizer.zero_grad()
-                budget.record(generated, optimized)
+                budget.record(generated, optimized, entry.get('same_reward_group'),
+                              entry.get('truncated_rollouts', 0), config.get('group_size', 0))
                 log.write(json.dumps({**entry, 'loss': loss, 'generated_tokens': generated,
-                                      'optimized_tokens': optimized, 'target_step': completed + 1},
+                                      'optimized_tokens': optimized, 'target_step': completed + 1,
+                                      'step_wall_sec': perf_counter() - started},
                                      ensure_ascii=False) + '\n')
             if a.optimizer_step_was_skipped:
                 log.write(json.dumps({'target_step': completed + 1, 'optimizer_step_skipped': True}) + '\n')
@@ -314,6 +341,20 @@ def run(config):
     a.wait_for_everyone()
 
 
+def training_config(config_path, model_config=None, **overrides):
+    shared = read_config(DEFAULT_CONFIG)
+    chosen = read_config(config_path)
+    profile = read_config(model_config) if model_config else {}
+    preset = dict(profile.get('training', {}))
+    grpo = preset.pop('grpo', {})
+    if chosen['method'] == 'grpo':
+        preset.update(grpo)
+    config = {**shared, **chosen, **({'model': profile['model']} if 'model' in profile else {}),
+              **preset, **overrides}
+    config['lora'] = {**shared['lora'], **chosen.get('lora', {}), **preset.get('lora', {})}
+    return config
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', required=True)
@@ -327,19 +368,13 @@ def main():
     parser.add_argument('--grpo-micro-batch-size', type=int)
     parser.add_argument('--max-new-tokens', type=int)
     parser.add_argument('--max-seq-length', type=int)
+    parser.add_argument('--cap-rollout-to-context', action='store_true', default=None,
+                        help='Allow GRPO to use a smaller generation budget for long prompts')
+    parser.add_argument('--verify-steps', type=int, help='Check and log gradient norms for this many initial steps')
     parser.add_argument('--finetune', choices=('lora', 'full'))
     args = parser.parse_args()
-    shared = read_config(DEFAULT_CONFIG)
-    chosen = read_config(args.config)
-    profile = read_config(args.model_config) if args.model_config else {}
-    preset = dict(profile.get('training', {}))
-    grpo = preset.pop('grpo', {})
-    if chosen['method'] == 'grpo':
-        preset.update(grpo)
     cli = {k: v for k, v in vars(args).items() if k not in ('config', 'model_config') and v is not None}
-    config = {**shared, **chosen, **({'model': profile['model']} if 'model' in profile else {}),
-              **preset, **cli}
-    config['lora'] = {**shared['lora'], **chosen.get('lora', {}), **preset.get('lora', {})}
+    config = training_config(args.config, args.model_config, **cli)
     for required in ('model', 'data', 'output'):
         if not config.get(required):
             parser.error(f'Supply --{required} or set {required} in the YAML')

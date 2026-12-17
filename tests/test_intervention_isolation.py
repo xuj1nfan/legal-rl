@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import torch
 from transformers import (Gemma4Config, Gemma4ForConditionalGeneration, Gemma4TextConfig,
@@ -12,6 +13,7 @@ from transformers import (AutoModelForCausalLM, Qwen3_5Config, Qwen3_5ForCausalL
 from legal_rl.common import load_text_model, render_prompt
 from legal_rl.models.architectures import adapter_for
 from legal_rl.process_metrics import early_metrics, integrate, positions_for
+from legal_rl.rollouts import mechanism_row
 
 
 class Tokenizer:
@@ -150,6 +152,37 @@ class InterventionIsolationTests(unittest.TestCase):
         for key, weight in text.model.state_dict().items():
             self.assertTrue(torch.equal(weight, source[key]), key)
         self.assertEqual(adapter_for(text, Tokenizer()).default_protocol, 'replay')
+
+    def test_anchored_readout_reuses_full_start_even_with_illegal_answer(self):
+        adapter = adapter_for(tiny_gemma4(), Tokenizer())
+        item = dict(labels=list('ABCD'), answer='B')
+        settings = dict(eci_start='anchored', ccr_protocol='CCR-masked', length_norm=False,
+                        CCR_temperature=1.5, measure_points=11)
+        for prediction in (None, 'B'):
+            trajectory = adapter.trajectory([10, 11], [2, 3, 4, 5], '', item['labels'])
+            trajectory.update(prediction=prediction, trajectory_len=4,
+                              completion='理由\n[最终结论] ' + (prediction or '非法'))
+            with patch.object(adapter, '_candidate_scores', return_value=torch.tensor([0., 0., -1., -2.])) as score:
+                result = mechanism_row(adapter, item, trajectory, settings)
+            start = [10, 11] + adapter.anchor_ids
+            self.assertEqual(sum(call.args[0] == start for call in score.call_args_list), 1)
+            self.assertEqual(result['p0'], result['CCR_curve'][0]['p_full'])
+            self.assertEqual(result['p0'], result['CCR_curve'][0]['p_blocked'])
+            self.assertEqual(result['start_prediction'], 'A')
+            self.assertFalse(result['start_correct'])
+            self.assertTrue(result['top1_tied'])
+            self.assertEqual(result['eci'], 1 if prediction else None)
+            self.assertEqual(result['ccr_status'], 'ok')
+            self.assertEqual(len(result['sampled_token_positions']), 11)
+            self.assertEqual([node['t'] for node in result['CCR_curve']], list(range(5)))
+            self.assertEqual(result['delta_gold_end'], 0)
+        trajectory.update(prediction=None, trajectory_len=0, completion='输出缺失结论')
+        with patch.object(adapter, '_candidate_scores', return_value=torch.zeros(4)):
+            result = mechanism_row(adapter, item, trajectory, settings)
+        self.assertEqual(result['p0'], [0.25] * 4)
+        self.assertIsNone(result['eci'])
+        self.assertEqual(result['ccr_status'], 'missing_final_marker')
+        self.assertEqual(result['CCR_curve'], [])
 
     def test_tie_and_real_token_gaps(self):
         scores = torch.tensor([-1., -3., -1.])

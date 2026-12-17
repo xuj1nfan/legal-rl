@@ -22,11 +22,13 @@ def log_distribution(scores, tau):
 
 def early_metrics(scores, final_index, tau=CCR_TEMPERATURE):
     probabilities = log_distribution(scores, tau).exp()
-    final = scores[final_index]
     maximum = scores.max()
     top = probabilities.topk(2).values
-    return dict(eci=int(final == maximum), early_rank=1 + int((scores > final).sum()),
-                p0_y_hat=float(probabilities[final_index]), margin_0=float(top[0] - top[1]),
+    final = scores[final_index] if final_index is not None else None
+    return dict(eci=int(final == maximum) if final is not None else None,
+                early_rank=1 + int((scores > final).sum()) if final is not None else None,
+                p0_y_hat=float(probabilities[final_index]) if final is not None else None,
+                margin_0=float(top[0] - top[1]),
                 is_tie=bool((scores == maximum).sum() > 1),
                 p0=probabilities.tolist(), p0_scores=scores.tolist())
 
@@ -65,15 +67,19 @@ def reasoning_offsets(tok, generated, completion, before):
     return length, slot_ends, crossing, spans
 
 
+def sampled_positions(length, count):
+    if not 10 <= count <= 20:
+        raise ValueError('Choose 10–20 equally spaced measurement points')
+    return [round(i * length / (count - 1)) for i in range(count)]
+
+
 def positions_for(length, slots, measure_points):
     if measure_points == 'slots':
         if not slots:
             raise ValueError('Slot measurement requires a complete structured trajectory')
         points = slots.values()
     elif isinstance(measure_points, int):
-        if not 10 <= measure_points <= 20:
-            raise ValueError('Choose 10–20 equally spaced measurement points')
-        points = (round(i * length / (measure_points - 1)) for i in range(measure_points))
+        points = sampled_positions(length, measure_points)
     else:
         points = tuple(measure_points)
         if any(type(t) is not int or not 0 <= t <= length for t in points):
@@ -81,8 +87,8 @@ def positions_for(length, slots, measure_points):
     return sorted({0, length, *points})
 
 
-def integrate(curve):
-    return sum((b['t'] - a['t']) * (a['d'] + b['d']) / 2 for a, b in zip(curve, curve[1:]))
+def integrate(curve, field='d'):
+    return sum((b['t'] - a['t']) * (a[field] + b[field]) / 2 for a, b in zip(curve, curve[1:]))
 
 
 def timed(model, operation):

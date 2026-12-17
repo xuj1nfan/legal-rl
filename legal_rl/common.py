@@ -25,15 +25,36 @@ def write_jsonl(path, rows, *, append=False, line_buffered=False):
 
 
 def saved_jsonl_prefix(path, inputs, fields, settings):
-    if not Path(path).is_file():
+    path = Path(path)
+    if not path.is_file():
         return []
-    saved = read_jsonl(path)
+    # A killed writer can leave a partial final line. Validate the completed
+    # prefix and discard only an unterminated record before appending.
+    with path.open('rb') as handle:
+        data = handle.read()
+    complete_end = data.rfind(b'\n') + 1
+    saved = [json.loads(line) for line in data[:complete_end].split(b'\n') if line.strip()]
+    tail = data[complete_end:]
+    tail_complete = False
+    if tail.strip():
+        try:
+            saved.append(json.loads(tail))
+            tail_complete = True
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            pass
     if len(saved) > len(inputs) or any(
         any(row.get(key) != source.get(key) for key in fields)
         or any(row.get(key) != value for key, value in settings.items())
         for row, source in zip(saved, inputs)
     ):
         raise ValueError(f"{path}: saved rows do not match the input prefix and run settings")
+    if tail:
+        with path.open('r+b') as handle:
+            if tail_complete:
+                handle.seek(0, 2)
+                handle.write(b'\n')
+            else:
+                handle.truncate(complete_end)
     return saved
 
 
@@ -134,7 +155,7 @@ def prompt(row, tokenizer):
     return render_prompt(prompt_text(row), tokenizer)
 
 
-def final_parts(completion):
+def final_parts(completion, *, allow_empty=False):
     """Return reasoning, literal final marker/separator and first nonempty answer line."""
     match = re.search(slot_pattern("final"), completion, re.I)
     if match is None:
@@ -142,6 +163,8 @@ def final_parts(completion):
     tail = completion[match.end():]
     stripped = tail.lstrip()
     if not stripped:
+        if allow_empty:
+            return completion[:match.start()], match.group() + tail, ''
         raise ValueError('Empty conclusion')
     separator = tail[:len(tail)-len(stripped)]
     return completion[:match.start()], match.group() + separator, stripped.splitlines()[0].strip()
