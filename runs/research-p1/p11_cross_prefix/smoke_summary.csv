@@ -1,0 +1,7 @@
+configuration,receiver,question_id,scored_cells,seconds,peak_reserved_mib,max_probability_error,max_kl_error,ccr_mean_error,status,endpoint_label_mismatch
+lexeval-4b,base,lexeval:2_2:233,9,16.16,8750.0,0.0,0.0,0.0,within_tolerance,False
+lexeval-4b,grpo,lexeval:2_2:233,9,22.69,8992.0,0.0,0.0,0.0,within_tolerance,False
+lexeval-4b,sft,lexeval:2_2:233,9,25.65,8992.0,0.0,0.0,5.551115123125783e-17,within_tolerance,False
+lexeval-9b,base,lexeval:2_2:233,9,20.04,17836.0,0.0,0.0,0.0,within_tolerance,False
+lexeval-9b,grpo,lexeval:2_2:233,9,57.95,17994.0,0.0,0.0,2.7755575615628914e-17,within_tolerance,False
+lexeval-9b,sft,lexeval:2_2:233,9,61.42,17994.0,0.0,0.0,0.0,within_tolerance,False
